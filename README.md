@@ -94,19 +94,24 @@ Panduan lengkap ada di [PANDUAN.md](PANDUAN.md).
 
 ## Pertanyaan umum
 
-**Apakah tulisanku dikirim ke internet?**
+### Apakah tulisanku dikirim ke internet?
+
 Tidak. Semua tulisan disimpan di folder `projects` di komputermu. Internet hanya dipakai saat pemasangan. Font tampilan sudah ikut di dalam WebTex.
 
-**Template apa yang tersedia?**
+### Template apa yang tersedia?
+
 IEEE Conference dan IEEE Journal (`IEEEtran`), Elsevier (`elsarticle`), Springer LNCS (`llncs`), ACM (`acmart`), MDPI (`mdpi`), dan Taylor & Francis (`interact`). Pilih saat membuat project baru. Template untuk jurnal lain, misalnya Springer `svjour3`, belum ada.
 
-**Bisa dibuka di HP?**
+### Bisa dibuka di HP?
+
 Tidak. WebTex hanya untuk laptop atau PC.
 
-**Bagaimana cara membuat cadangan?**
+### Bagaimana cara membuat cadangan?
+
 Pilih **Cadangan project (.zip)** di menu unduh, atau salin folder `projects`. Untuk memulihkan, ekstrak zip itu ke dalam folder `projects`.
 
-**Bagaimana cara memperbarui?**
+### Bagaimana cara memperbarui?
+
 Unduh zip yang baru, ekstrak, lalu salin folder `projects` lamamu ke dalamnya.
 
 ## Masalah umum
