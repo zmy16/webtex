@@ -56,7 +56,7 @@ Buka `http://127.0.0.1:3000`, klik **+ Project**, tulis, tekan **Compile**
 
 ## Template
 
-Template tersedia: IEEE Conference, Elsevier, Springer LNCS, ACM, MDPI, Taylor & Francis (`lib/templates.mjs`). Template IEEE Conference mengikuti
+Template tersedia: IEEE Conference, IEEE Journal, Elsevier, Springer LNCS, ACM, MDPI, Taylor & Francis (`lib/templates.mjs`). Template IEEE Conference mengikuti
 `IEEE-conference-template-062824.tex` resmi dari IEEE.
 
 | Isi | Keterangan |
@@ -77,7 +77,7 @@ Template hanya menulis file yang **belum ada** — project lama tidak akan terti
 ## Project
 
 - **Pilih project**: dropdown di kiri atas (berisi semua project di `projects/`).
-- **+ Project**: dialog nama project → dibuat dengan template pilihan (IEEE Conference, Elsevier, Springer LNCS, ACM, MDPI, atau Taylor & Francis).
+- **+ Project**: dialog nama project → dibuat dengan template pilihan (IEEE Conference, IEEE Journal, Elsevier, Springer LNCS, ACM, MDPI, atau Taylor & Francis) dan isi awal (bawaan template atau contoh paper dari `lib/sample-content.mjs`).
 - **Hapus**: tombol merah di kanan `+ Project`. Meminta konfirmasi, lalu menghapus
   folder project beserta seluruh isinya secara permanen.
 
@@ -127,7 +127,7 @@ Cek keberadaan file dengan `kpsewhich IEEEtran.cls`.
 
 ## Unduh PDF dan Word
 
-Tombol unduh di topbar punya dua pilihan. Word (.docx) dibuat langsung dari data formulir: judul, penulis, abstrak, bab, sub-bab, daftar, rumus (rumus native Word), tabel, gambar, sitasi `[n]`, referensi silang (`\ref`, `\eqref`), dan daftar pustaka. Tata letak memakai gaya IEEE (Times New Roman 10 pt, letter). Jumlah kolom isi mengikuti `docx.columns` di tiap template: IEEE dan ACM dua kolom, lainnya satu kolom. Judul dan penulis selalu satu kolom.
+Tombol unduh di topbar punya dua pilihan. Word (.docx) dibuat langsung dari data formulir: judul, penulis, abstrak, bab, sub-bab, daftar, rumus (rumus native Word), tabel, gambar, sitasi `[n]`, referensi silang (`\ref`, `\eqref`), dan daftar pustaka. Tata letak memakai gaya IEEE (Times New Roman 10 pt, letter). Tiap template punya `docx.theme` (lihat `THEMES` di `lib/docx-parts.mjs`) untuk huruf, judul, nomor bab, dan daftar pustaka, serta `docx.columns` untuk jumlah kolom isi. Judul dan penulis selalu satu kolom.
 
 Batas export Word: catatan kaki pertama (`\thanks`), float yang naik ke atas kolom, dan paket LaTeX khusus tidak ikut. Perintah yang tidak dikenal dibuang atau ditampilkan isinya saja.
 
@@ -160,7 +160,7 @@ webtex/
 ├── lib/compile.mjs     # latexmk (+ fallback pdflatex), retry setelah state error, timeout
 ├── lib/metadata.mjs    # formulir → meta.json → meta.tex (escape LaTeX)
 ├── lib/projects.mjs    # daftar project/file, createProject dari template, meta
-├── lib/templates.mjs   # template: ieee-conference, elsevier, springer, acm, mdpi, taylor-francis
+├── lib/templates.mjs   # template: ieee-conference, ieee-journal, elsevier, springer, acm, mdpi, taylor-francis
 ├── lib/docx*.mjs       # export Word (.docx), latex-math.mjs untuk rumus
 ├── lib/paths.mjs       # proteksi path traversal
 ├── public/             # CodeMirror 6 (dari CDN) + preview PDF

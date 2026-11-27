@@ -34,6 +34,8 @@ const els = {
   authorsHost: $('authors'),
   sectionsHost: $('sections'),
   addAuthor: $('add-author'),
+  referencesHost: $('references'),
+  addReference: $('add-reference'),
   addSection: $('add-section'),
   deleteSection: $('delete-section'),
   outline: $('outline'),
@@ -96,6 +98,7 @@ const setStatusSticky = (text, kind = '', ms = 4000) => {
 function setFormEnabled(enabled) {
   for (const control of els.metaForm.elements) control.disabled = !enabled;
   els.addAuthor.disabled = !enabled;
+  els.addReference.disabled = !enabled;
   if (els.addSection) els.addSection.disabled = !enabled;
   for (const control of els.formPane.querySelectorAll('.card input, .card textarea, .card button')) {
     control.disabled = !enabled;
@@ -134,6 +137,7 @@ function formValues() {
     if (control) values[field.key] = control.value;
   }
   values.authors = readAuthors();
+  values.references = readReferences();
   values.sections = readSections();
   values.template = state.metaTemplate ?? null;
   return values;
@@ -235,6 +239,131 @@ function makeAuthorCard(author, index) {
   return card;
 }
 
+function readReferences() {
+  return [...els.referencesHost.querySelectorAll('.card')].map((card) => ({
+    key: card.dataset.key,
+    text: card.querySelector('textarea').value,
+  }));
+}
+
+function nextReferenceKey() {
+  const used = new Set([...els.referencesHost.querySelectorAll('.card')].map((card) => card.dataset.key));
+  let number = used.size + 1;
+  while (used.has(`ref${number}`)) number += 1;
+  return `ref${number}`;
+}
+
+function syncReferences() {
+  const cards = [...els.referencesHost.querySelectorAll('.card')];
+  cards.forEach((card, index) => {
+    card.querySelector('.card-title').textContent = `[${index + 1}]`;
+  });
+  let empty = els.referencesHost.querySelector('.empty');
+  if (!cards.length && !empty) {
+    empty = document.createElement('p');
+    empty.className = 'empty';
+    empty.textContent = 'Belum ada referensi. Klik "+ Tambah referensi".';
+    els.referencesHost.appendChild(empty);
+  }
+  if (cards.length) empty?.remove();
+}
+
+function makeReferenceCard(reference) {
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.dataset.key = reference?.key || nextReferenceKey();
+
+  const head = document.createElement('div');
+  head.className = 'card-head';
+  const title = document.createElement('span');
+  title.className = 'card-title';
+  const actions = document.createElement('div');
+  actions.className = 'card-actions';
+
+  const mkMove = (svg, tip, direction) => {
+    const move = document.createElement('button');
+    move.type = 'button';
+    move.className = 'tiny ghost';
+    move.innerHTML = svg;
+    move.title = tip;
+    move.setAttribute('aria-label', tip);
+    move.addEventListener('click', () => {
+      if (direction < 0 && card.previousElementSibling?.classList.contains('card')) card.parentNode.insertBefore(card, card.previousElementSibling);
+      if (direction > 0 && card.nextElementSibling) card.parentNode.insertBefore(card.nextElementSibling, card);
+      syncReferences();
+      scheduleMetaSave();
+    });
+    return move;
+  };
+
+  const remove = document.createElement('button');
+  remove.type = 'button';
+  remove.className = 'tiny ghost';
+  remove.textContent = 'Hapus';
+  remove.title = 'Hapus referensi ini';
+  remove.addEventListener('click', async () => {
+    const confirmed = await showDialog(`Hapus referensi ${card.querySelector('.card-title').textContent}?`, {
+      confirmLabel: 'Hapus',
+      confirmClass: 'danger',
+      render(body) {
+        const warn = document.createElement('p');
+        warn.className = 'hint';
+        warn.textContent = 'Referensi ini akan dihapus. Sitasi yang memakainya akan tampil sebagai [?].';
+        body.appendChild(warn);
+      },
+      read() { return { confirmed: true }; },
+    });
+    if (!confirmed) return;
+    card.remove();
+    syncReferences();
+    scheduleMetaSave();
+  });
+
+  actions.append(mkMove('<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>', 'Naikkan urutan', -1), mkMove('<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>', 'Turunkan urutan', 1), remove);
+  head.append(title, actions);
+
+  const field = document.createElement('div');
+  field.className = 'field';
+  const control = document.createElement('textarea');
+  control.dataset.key = 'reference';
+  control.value = reference?.text ?? '';
+  control.placeholder = 'Contoh: A. Nama, "Judul artikel," Nama Jurnal, vol. 1, no. 2, pp. 10-20, 2024.';
+  control.addEventListener('input', scheduleMetaSave);
+  const hint = document.createElement('span');
+  hint.className = 'hint';
+  hint.textContent = 'Tulis lengkap, seperti yang akan tampil di daftar pustaka.';
+  field.append(control, hint);
+
+  card.append(head, field);
+  return card;
+}
+
+function renderReferences(references) {
+  els.referencesHost.innerHTML = '';
+  for (const reference of references ?? []) els.referencesHost.appendChild(makeReferenceCard(reference));
+  syncReferences();
+}
+
+async function openCiteDialog(textarea) {
+  const references = readReferences().filter((reference) => reference.text.trim());
+  if (!references.length) {
+    setStatus('Belum ada referensi. Tambah dulu di bagian Referensi.', 'bad');
+    return;
+  }
+  const picker = customSelect(
+    references.map((reference, index) => ({ value: reference.key, label: `[${index + 1}] ${reference.text.slice(0, 70)}` })),
+  );
+  const values = await showDialog('Sisipkan sitasi', {
+    render(body) {
+      body.appendChild(fieldRow('Pilih referensi', picker));
+    },
+    read() {
+      return { key: picker.value };
+    },
+  });
+  if (values) insertAtCursor(textarea, tex(`@cite{${values.key}}`));
+}
+
 function renumberAuthors() {
   [...els.authorsHost.querySelectorAll('.card')].forEach((card, index) => {
     card.querySelector('.card-title').textContent = `Penulis ${index + 1}`;
@@ -325,7 +454,7 @@ function makeInsertToolbar(textarea, container) {
   bar.appendChild(button(TOOLBAR_ICONS.image, 'Gambar', 'Sisipkan gambar', () => openImageDialog(textarea)));
   bar.appendChild(button(TOOLBAR_ICONS.table, 'Tabel', 'Sisipkan tabel', () => openTableDialog(textarea)));
   bar.appendChild(button(TOOLBAR_ICONS.math, 'Rumus', 'Sisipkan rumus', () => insertAtCursor(textarea, tex('@begin{equation}\n  \n  @label{eq:1}\n@end{equation}\n'))));
-  bar.appendChild(button(TOOLBAR_ICONS.cite, 'Sitasi', 'Sisipkan sitasi', () => insertAtCursor(textarea, tex('@cite{ref1}'))));
+  bar.appendChild(button(TOOLBAR_ICONS.cite, 'Sitasi', 'Sisipkan sitasi', () => openCiteDialog(textarea)));
   const symbolWrap = document.createElement('div');
   symbolWrap.className = 'symbol-wrap';
   const symbolToggle = button(TOOLBAR_ICONS.symbol, 'Simbol ▾', 'Sisipkan simbol & format', () => {
@@ -803,7 +932,7 @@ function renderSections(sections) {
     empty.textContent = 'Belum ada bab. Klik "+ Tambah bab" di outline.';
     els.sectionsHost.appendChild(empty);
     renderOutline();
-    applyStage(state.activeStage === 'meta' || state.activeStage === 'authors' ? state.activeStage : 'meta');
+    applyStage(['meta', 'authors', 'refs'].includes(state.activeStage) ? state.activeStage : 'meta');
     return;
   }
   sections.forEach((section, index) => els.sectionsHost.appendChild(makeSectionCard(section, index)));
@@ -816,6 +945,7 @@ state.activeStage = 'meta';
 function stageTitle(stage) {
   if (stage === 'meta') return 'Info Artikel';
   if (stage === 'authors') return 'Penulis';
+  if (stage === 'refs') return 'Referensi';
   const cards = [...els.sectionsHost.querySelectorAll('.card')];
   return cards[stage]?.querySelector('[data-key="title"]')?.value || `Bab ${stage + 1}`;
 }
@@ -930,6 +1060,7 @@ function renderOutline() {
   mkLabel('Dokumen');
   mkItem('Info Artikel', 'meta', { icon: ICON_INFO });
   mkItem('Penulis', 'authors', { icon: ICON_USERS });
+  mkItem('Referensi', 'refs', { icon: TOOLBAR_ICONS.cite });
 
   mkLabel('Bab');
   const cards = [...els.sectionsHost.querySelectorAll('.card')];
@@ -1031,6 +1162,7 @@ async function loadMeta() {
     buildForm(state.fields, result.meta);
     state.activeStage = 'meta';
     renderAuthors(result.meta?.authors);
+    renderReferences(result.meta?.references);
     renderSections(result.meta?.sections);
     setFormEnabled(state.hasMeta);
     state.lastSavedSnapshot = currentSnapshot();
@@ -1597,11 +1729,13 @@ async function downloadAs(format) {
       if (state.compiledSnapshot !== currentSnapshot()) await runCompile();
       if (state.compiledSnapshot !== currentSnapshot()) throw new Error('compile gagal, PDF belum bisa diunduh');
       await downloadFile(`/pdf?project=${project}&download=1`, `${state.project}.pdf`);
+    } else if (format === 'zip') {
+      await downloadFile(`/api/backup?project=${project}`, `${state.project}-cadangan.zip`);
     } else {
       setStatus('menyiapkan file Word…', '');
       await downloadFile(`/api/docx?project=${project}`, `${state.project}.docx`);
     }
-    setStatus(`${format === 'pdf' ? 'PDF' : 'Word'} diunduh`, 'ok');
+    setStatus(`${{ pdf: 'PDF', docx: 'Word', zip: 'Cadangan' }[format]} diunduh`, 'ok');
   } catch (error) {
     setStatus(error.message, 'bad');
   }
@@ -1628,6 +1762,13 @@ els.addAuthor.addEventListener('click', () => {
   const cards = els.authorsHost.querySelectorAll('.card');
   els.authorsHost.appendChild(makeAuthorCard({}, cards.length));
   els.authorsHost.lastElementChild.querySelector('input')?.focus();
+  scheduleMetaSave();
+});
+
+els.addReference.addEventListener('click', () => {
+  els.referencesHost.appendChild(makeReferenceCard({}));
+  syncReferences();
+  els.referencesHost.lastElementChild.querySelector('textarea').focus();
   scheduleMetaSave();
 });
 
@@ -1676,6 +1817,10 @@ els.newProject.addEventListener('click', async () => {
   });
 
   const templateSelect = customSelect(state.templates.map((template) => ({ value: template.id, label: template.label })));
+  const startSelect = customSelect([
+    { value: 'default', label: 'Isian bawaan template' },
+    { value: 'sample', label: 'Contoh paper lengkap' },
+  ]);
 
   const values = await showDialog('Project baru', {
     confirmLabel: 'Buat',
@@ -1687,13 +1832,13 @@ els.newProject.addEventListener('click', async () => {
       };
       templateSelect.addEventListener('change', showHint);
       showHint();
-      body.append(fieldRow('Nama project (huruf/angka/-/_)', nameInput), fieldRow('Template', templateSelect), hint);
+      body.append(fieldRow('Nama project (huruf/angka/-/_)', nameInput), fieldRow('Template', templateSelect), hint, fieldRow('Isi awal', startSelect));
     },
     renderFocus() {
       nameInput.focus();
     },
     read() {
-      return { name: nameInput.value.trim(), template: templateSelect.value };
+      return { name: nameInput.value.trim(), template: templateSelect.value, sample: startSelect.value === 'sample' };
     },
   });
   if (!values || !values.name) return;
@@ -1702,7 +1847,7 @@ els.newProject.addEventListener('click', async () => {
     const result = await api('/api/projects', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name: values.name, template: values.template }),
+      body: JSON.stringify({ name: values.name, template: values.template, sample: values.sample }),
     });
     await loadProjects(values.name);
     await openProject(values.name);

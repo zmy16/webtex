@@ -58,6 +58,14 @@ try {
     await fetch(`${base}/api/projects/${name}`, { method: 'DELETE' }).catch(() => {});
   }
 
+  const backup = Buffer.from(await (await fetch(`${base}/api/backup?project=${project}`)).arrayBuffer());
+  check('cadangan zip valid', backup.subarray(0, 2).toString() === 'PK' && backup.length > 500, `${backup.length} byte`);
+
+  await post('/api/projects', { name: 'ci-contoh', template: 'elsevier', sample: true });
+  const sampleMeta = await json('/api/meta?project=ci-contoh');
+  check('contoh paper terisi', sampleMeta.meta?.references?.length === 3 && sampleMeta.meta?.sections?.length === 4);
+  await fetch(`${base}/api/projects/ci-contoh`, { method: 'DELETE' }).catch(() => {});
+
   const desktop = await fetch(`${base}/`, { headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0) Chrome/130' } });
   const phone = await fetch(`${base}/`, { headers: { 'User-Agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0) Mobile/15E148' } });
   check('desktop boleh membuka', desktop.status === 200);

@@ -1,7 +1,7 @@
 import express from 'express';
 import multer from 'multer';
 import { createReadStream, existsSync } from 'node:fs';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { checkToolchain, compileProject, countPages, explainLatexError, firstErrorLine } from './lib/compile.mjs';
@@ -9,6 +9,7 @@ import { AUTHOR_FIELDS, META_FIELDS } from './lib/metadata.mjs';
 import { buildDocx } from './lib/docx.mjs';
 import { Store } from './lib/projects.mjs';
 import { listTemplates } from './lib/templates.mjs';
+import { zip } from './lib/zip.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT ?? 3000);
@@ -89,7 +90,7 @@ app.post('/api/projects', async (req, res) => {
   try {
     const name = String(req.body?.name ?? '').trim();
     const template = req.body?.template ?? undefined;
-    const result = await store.createProject(name, template);
+    const result = await store.createProject(name, template, req.body?.sample === true);
     res.json({ ok: true, project: name, template: result.template, files: result.files });
   } catch (error) {
     fail(res, error);
@@ -190,6 +191,30 @@ app.get('/api/docx', async (req, res) => {
     res.setHeader('Content-Disposition', attachmentName(project, 'docx'));
     res.setHeader('Cache-Control', 'no-store');
     res.send(buffer);
+  } catch (error) {
+    fail(res, error);
+  }
+});
+
+app.get('/api/backup', async (req, res) => {
+  try {
+    const project = String(req.query.project ?? '');
+    const dir = store.projectDir(project);
+    if (!existsSync(dir)) throw new Error('project tidak ditemukan');
+    const entries = [];
+    const walk = async (current, prefix) => {
+      for (const entry of await readdir(current, { withFileTypes: true })) {
+        if (!prefix && entry.name === 'out') continue;
+        const relative = prefix ? `${prefix}/${entry.name}` : entry.name;
+        if (entry.isDirectory()) await walk(path.join(current, entry.name), relative);
+        else entries.push({ name: `${project}/${relative}`, data: await readFile(path.join(current, entry.name)) });
+      }
+    };
+    await walk(dir, '');
+    res.setHeader('Content-Type', 'application/zip');
+    res.setHeader('Content-Disposition', attachmentName(`${project}-cadangan`, 'zip'));
+    res.setHeader('Cache-Control', 'no-store');
+    res.send(zip(entries));
   } catch (error) {
     fail(res, error);
   }

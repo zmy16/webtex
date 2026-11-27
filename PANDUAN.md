@@ -1,6 +1,6 @@
 # Panduan WebTex
 
-WebTex membantu menulis paper ilmiah tanpa perlu hafal LaTeX. Template yang ada: IEEE Conference, Elsevier, Springer LNCS, ACM, MDPI, dan Taylor & Francis. Semua berjalan di laptop atau PC kamu sendiri. Tulisanmu tidak dikirim ke internet.
+WebTex membantu menulis paper ilmiah tanpa perlu hafal LaTeX. Template yang ada: IEEE Conference, IEEE Journal, Elsevier, Springer LNCS, ACM, MDPI, dan Taylor & Francis. Semua berjalan di laptop atau PC kamu sendiri. Tulisanmu tidak dikirim ke internet.
 
 ## Syarat
 
@@ -48,7 +48,7 @@ Pintasan: **Ctrl+S** (di Mac: **Cmd+S**) memaksa compile.
 
 ## Tempat data
 
-Semua tulisanmu ada di folder `projects` di dalam folder WebTex. Salin folder itu untuk membuat cadangan.
+Semua tulisanmu ada di folder `projects` di dalam folder WebTex. Salin folder itu untuk membuat cadangan, atau pilih **Cadangan project (.zip)** di menu unduh.
 
 ## Masalah umum
 

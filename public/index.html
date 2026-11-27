@@ -9,9 +9,6 @@
 <link rel="icon" type="image/svg+xml" href="favicon.svg?v=2">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=2">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -58,6 +55,7 @@
         <ul id="download-menu" class="dropdown-menu" role="menu" hidden>
           <button type="button" class="project-option" data-format="pdf"><span class="opt-text"><span>Unduh PDF</span><span class="opt-hint">Sama dengan pratinjau</span></span></button>
           <button type="button" class="project-option" data-format="docx"><span class="opt-text"><span>Unduh Word (.docx)</span><span class="opt-hint">Bisa diedit di Microsoft Word</span></span></button>
+          <button type="button" class="project-option" data-format="zip"><span class="opt-text"><span>Cadangan project (.zip)</span><span class="opt-hint">Semua file project, untuk disimpan</span></span></button>
         </ul>
       </div>
       <button id="compile" type="button" class="fig-btn primary" title="Compile (Ctrl+S)"><span>Compile</span></button>
@@ -74,7 +72,7 @@
         <p>Tulis paper ilmiah tanpa perlu hafal LaTeX. Isi formulir, PDF langsung jadi.</p>
         <button type="button" id="welcome-create" class="fig-btn primary welcome-cta">Buat project pertama</button>
         <ol class="welcome-steps">
-          <li><b>Isi formulir</b><span>Judul, penulis, abstrak, dan bab.</span></li>
+          <li><b>Isi formulir</b><span>Judul, penulis, abstrak, bab, dan referensi.</span></li>
           <li><b>Lihat hasilnya</b><span>PDF diperbarui otomatis di sebelah kanan.</span></li>
           <li><b>Unduh</b><span>Simpan sebagai PDF atau Word.</span></li>
         </ol>
@@ -102,6 +100,14 @@
               <button type="button" id="add-author" class="fig-btn">+ Tambah penulis</button>
             </div>
             <div id="authors" class="form-body"></div>
+          </section>
+          <section class="group" data-stage="refs">
+            <div class="stage-head">
+              <h2>Referensi</h2>
+              <button type="button" id="add-reference" class="fig-btn">+ Tambah referensi</button>
+            </div>
+            <p class="stage-note">Tulis satu referensi lengkap di tiap kotak. Di dalam bab, klik tombol Sitasi untuk memilih referensi yang dikutip.</p>
+            <div id="references" class="form-body"></div>
           </section>
           <section class="group" data-stage="sections">
             <div class="stage-head">

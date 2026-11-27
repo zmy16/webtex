@@ -29,8 +29,9 @@ Hasilnya bisa diunduh sebagai PDF atau Word.
 
 - **Tanpa kode.** Judul, penulis, abstrak, dan bab diisi lewat formulir. Tabel, gambar, rumus, dan sitasi disisipkan lewat tombol di atas kotak isi bab.
 - **Hasil langsung terlihat.** PDF di sebelah kanan diperbarui otomatis. Kamu bisa memperbesar, mengecilkan, dan menggulirnya dengan mulus.
-- **Enam template.** IEEE Conference, Elsevier, Springer LNCS, ACM, MDPI, dan Taylor & Francis. Pilih saat membuat project.
-- **Word ikut rapi.** File Word memuat judul, penulis, abstrak, bab, rumus asli Word, tabel, gambar, dan daftar pustaka. Jumlah kolomnya mengikuti template.
+- **Tujuh template.** IEEE Conference, IEEE Journal, Elsevier, Springer LNCS, ACM, MDPI, dan Taylor & Francis. Pilih saat membuat project. Kamu juga boleh mulai dari contoh paper lengkap.
+- **Daftar pustaka dari formulir.** Tambah, ubah, dan urutkan referensi di bagian Referensi. Tombol Sitasi menyisipkan kutipan ke bab.
+- **Word ikut rapi.** File Word memuat judul, penulis, abstrak, bab, rumus asli Word, tabel, gambar, dan daftar pustaka. Gaya huruf, judul, dan jumlah kolomnya mengikuti template.
 - **Tulisan tetap di laptopmu.** Semua project disimpan sebagai file di folder `projects`. Tidak perlu akun.
 - **Windows, macOS, dan Linux.** Pemasangan pertama berjalan otomatis.
 
@@ -54,10 +55,10 @@ Hasilnya bisa diunduh sebagai PDF atau Word.
 
 ![Tiga langkah: isi formulir, lihat hasilnya, unduh](docs/images/langkah.png)
 
-1. Klik tanda **+** di kiri atas, beri nama project, lalu pilih template.
-2. Isi formulir. Pilih bagian di panel kiri: Info Artikel, Penulis, atau bab.
+1. Klik tanda **+** di kiri atas, beri nama project, pilih template, lalu pilih isi awal.
+2. Isi formulir. Pilih bagian di panel kiri: Info Artikel, Penulis, Referensi, atau bab.
 3. Lihat PDF di sebelah kanan. Kalau ada pesan merah, baca keterangannya di atas pratinjau.
-4. Klik ikon unduh di kanan atas, lalu pilih PDF atau Word.
+4. Klik ikon unduh di kanan atas, lalu pilih PDF, Word, atau cadangan project.
 
 Urutan bab bisa diubah dengan menyeretnya di panel kiri. Pintasan **Ctrl+S** (di Mac **Cmd+S**) memaksa compile.
 
@@ -65,7 +66,7 @@ Urutan bab bisa diubah dengan menyeretnya di panel kiri. Pintasan **Ctrl+S** (di
 
 ![PDF dan Word dengan tampilan yang sama rapi](docs/images/pdf-word.png)
 
-File Word dibuat langsung dari isi formulirmu, jadi bisa diedit lagi di Microsoft Word. Tata letak Word paling mirip PDF untuk template IEEE. Template lain memakai jumlah kolom yang sama dengan PDF, tapi jenis huruf dan gaya judulnya masih memakai gaya IEEE. Catatan footnote halaman pertama dan gambar berformat PDF atau EPS belum ikut ke Word.
+File Word dibuat langsung dari isi formulirmu, jadi bisa diedit lagi di Microsoft Word. Tiap template punya gaya Word sendiri: jenis huruf, judul, nomor bab, dan jumlah kolom. Hasilnya menyerupai PDF, tapi tidak sama persis. Catatan footnote halaman pertama dan gambar berformat PDF atau EPS belum ikut ke Word.
 
 ## Pasang
 
@@ -94,16 +95,16 @@ Panduan lengkap ada di [PANDUAN.md](PANDUAN.md).
 ## Pertanyaan umum
 
 **Apakah tulisanku dikirim ke internet?**
-Tidak. Semua tulisan disimpan di folder `projects` di komputermu. Internet hanya dipakai saat pemasangan, dan untuk memuat font tampilan dari Google Fonts.
+Tidak. Semua tulisan disimpan di folder `projects` di komputermu. Internet hanya dipakai saat pemasangan. Font tampilan sudah ikut di dalam WebTex.
 
 **Template apa yang tersedia?**
-IEEE Conference, Elsevier (`elsarticle`), Springer LNCS (`llncs`), ACM (`acmart`), MDPI (`mdpi`), dan Taylor & Francis (`interact`). Pilih saat membuat project baru. Template untuk jurnal lain, misalnya Springer `svjour3`, belum ada.
+IEEE Conference dan IEEE Journal (`IEEEtran`), Elsevier (`elsarticle`), Springer LNCS (`llncs`), ACM (`acmart`), MDPI (`mdpi`), dan Taylor & Francis (`interact`). Pilih saat membuat project baru. Template untuk jurnal lain, misalnya Springer `svjour3`, belum ada.
 
 **Bisa dibuka di HP?**
 Tidak. WebTex hanya untuk laptop atau PC.
 
 **Bagaimana cara membuat cadangan?**
-Salin folder `projects`.
+Pilih **Cadangan project (.zip)** di menu unduh, atau salin folder `projects`. Untuk memulihkan, ekstrak zip itu ke dalam folder `projects`.
 
 **Bagaimana cara memperbarui?**
 Unduh zip yang baru, ekstrak, lalu salin folder `projects` lamamu ke dalamnya.
