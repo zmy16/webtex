@@ -192,7 +192,14 @@ button { font-family: var(--font-sans); }
 .field > label, .field > span:first-child {
   font-size: 13px; font-weight: 500; color: var(--fg-dim); margin-bottom: 6px;
 }
-.field .hint { font-size: 12px; color: var(--muted); margin-top: 5px; }
+.field .hint { font-size: 12px; color: var(--muted); margin-top: 5px; overflow-wrap: anywhere; }
+.image-preview:empty { display: none; }
+input[type="file"] { color: var(--muted); font-size: 13px; cursor: pointer; }
+input[type="file"]::file-selector-button {
+  margin-right: 10px; padding: 5px 12px; border: 1px solid var(--border); border-radius: 4px;
+  background: var(--bg-4); color: var(--fg); font-family: var(--font-sans); font-size: 13px; cursor: pointer;
+}
+input[type="file"]::file-selector-button:hover { border-color: var(--muted); }
 input[type="text"], input[type="email"], textarea {
   width: 100%;
   background: #181818; border: 1px solid var(--border); border-radius: 4px;

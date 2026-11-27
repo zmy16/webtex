@@ -4,7 +4,7 @@ import { createReadStream, existsSync } from 'node:fs';
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { checkToolchain, compileProject, countPages, explainLatexError, firstErrorLine } from './lib/compile.mjs';
+import { checkToolchain, compileProject, countPages, explainLatexError, firstErrorLine, undefinedCitations } from './lib/compile.mjs';
 import { AUTHOR_FIELDS, META_FIELDS } from './lib/metadata.mjs';
 import { buildDocx } from './lib/docx.mjs';
 import { Store } from './lib/projects.mjs';
@@ -17,6 +17,9 @@ const HOST = process.env.HOST ?? '127.0.0.1';
 
 const store = new Store(path.join(__dirname, 'projects'));
 const app = express();
+
+const ALLOWED_HOSTS = new Set([`127.0.0.1:${PORT}`, `localhost:${PORT}`, `[::1]:${PORT}`, `${HOST}:${PORT}`]);
+app.use((req, res, next) => (ALLOWED_HOSTS.has(req.get('host') ?? '') ? next() : res.status(403).type('text').send('Alamat tidak diizinkan.')));
 
 const MOBILE_AGENT = /Android|iPhone|iPad|iPod|Mobile|Windows Phone|Opera Mini/i;
 const DESKTOP_ONLY_PAGE = `<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>WebTex</title><style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#1e1e1e;color:#fff;font-family:system-ui,sans-serif;text-align:center;padding:24px;box-sizing:border-box}main{max-width:340px}img{width:56px;height:56px}h1{font-size:20px;margin:16px 0 8px}p{color:#a0a0a0;line-height:1.5;margin:0}</style></head><body><main><img src="/favicon.svg" alt=""><h1>Buka di laptop atau PC</h1><p>WebTex hanya bisa dipakai di laptop atau komputer. Silakan buka lagi dari perangkat tersebut.</p></main></body></html>`;
@@ -46,6 +49,12 @@ const safeFileName = (original) => {
     .replace(/^-+|-+$/g, '')
     .slice(0, 60);
   return `${base || 'gambar'}${ext}`;
+};
+
+const existingProject = (name) => {
+  const dir = store.projectDir(name);
+  if (!existsSync(dir)) throw new Error(`project "${name}" tidak ditemukan`);
+  return dir;
 };
 
 const fail = (res, error, status = 400) =>
@@ -79,6 +88,7 @@ app.get('/api/meta', async (req, res) => {
 app.put('/api/meta', async (req, res) => {
   try {
     const project = String(req.body?.project ?? '');
+    existingProject(project);
     const meta = await store.writeMeta(project, req.body?.meta ?? {});
     res.json({ ok: true, meta });
   } catch (error) {
@@ -123,11 +133,13 @@ async function withCompileLock(project, job) {
 app.post('/api/compile', async (req, res) => {
   try {
     const project = String(req.body?.project ?? '');
-    const dir = await store.ensureProject(project);
+    const dir = existingProject(project);
+    const main = String(req.body?.main ?? 'main.tex');
+    if (!/^[A-Za-z0-9][A-Za-z0-9._-]*\.tex$/.test(main)) throw new Error('nama file utama tidak valid');
     await store.syncMeta(project);
 
     const payload = await withCompileLock(project, async () => {
-      const result = await compileProject(dir, String(req.body?.main ?? 'main.tex'));
+      const result = await compileProject(dir, main);
       return {
         ok: result.ok,
         durationMs: result.durationMs,
@@ -142,6 +154,7 @@ app.post('/api/compile', async (req, res) => {
         log: result.log.slice(-20000),
         pdfVersion: result.ok ? Date.now() : null,
         pages: result.ok ? await countPages(dir) : null,
+        missingCitations: result.ok ? await undefinedCitations(dir) : [],
       };
     });
 
@@ -182,7 +195,7 @@ app.get('/pdf', async (req, res) => {
 app.get('/api/docx', async (req, res) => {
   try {
     const project = String(req.query.project ?? '');
-    const dir = await store.ensureProject(project);
+    const dir = existingProject(project);
     const { exists, meta } = await store.readMeta(project);
     if (!exists) throw new Error('project ini belum memakai formulir (meta.json tidak ada)');
     await store.syncMeta(project);
@@ -239,13 +252,17 @@ app.post('/api/upload', upload.single('file'), async (req, res) => {
     const dir = store.projectDir(String(req.body?.project ?? ''));
     const imagesDir = path.join(dir, 'images');
     await mkdir(imagesDir, { recursive: true });
-    const name = safeFileName(req.file.originalname);
+    let name = safeFileName(req.file.originalname);
+    const { name: stem, ext } = path.parse(name);
+    for (let copy = 2; existsSync(path.join(imagesDir, name)); copy += 1) name = `${stem}-${copy}${ext}`;
     await writeFile(path.join(imagesDir, name), req.file.buffer);
     res.json({ ok: true, path: `images/${name}`, bytes: req.file.size });
   } catch (error) {
     fail(res, error);
   }
 });
+
+app.use((error, _req, res, _next) => fail(res, error, error.status ?? 500));
 
 const server = app.listen(PORT, HOST, () => {
   console.log(`WebTex siap di http://${HOST}:${PORT}`);

@@ -708,7 +708,7 @@ function percentToWidth(percent) {
 
 async function openImageDialog(textarea) {
   let uploaded = null;
-  const fileInput = Object.assign(document.createElement('input'), { type: 'file', accept: 'image/*' });
+  const fileInput = Object.assign(document.createElement('input'), { type: 'file', accept: '.png,.jpg,.jpeg,.gif,.webp,.pdf,.eps' });
   const caption = Object.assign(document.createElement('input'), { type: 'text', value: 'Gambar Hasil Pengujian' });
 
   const presetSelect = customSelect([
@@ -733,7 +733,7 @@ async function openImageDialog(textarea) {
   };
 
   const renderPreview = () => {
-    if (!uploaded) {
+    if (!uploaded || !/\.(png|jpe?g|gif|webp)$/i.test(uploaded.path)) {
       preview.innerHTML = '';
       return;
     }
@@ -941,6 +941,7 @@ function renderSections(sections) {
 }
 
 state.activeStage = 'meta';
+state.formProject = '';
 
 function stageTitle(stage) {
   if (stage === 'meta') return 'Info Artikel';
@@ -1136,12 +1137,13 @@ function queueAutoCompile(snapshot) {
 }
 
 async function saveMeta() {
-  if (!state.project || !state.hasMeta) return false;
+  const project = state.formProject;
+  if (!project || !state.hasMeta) return false;
   try {
     await api('/api/meta', {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ project: state.project, meta: formValues() }),
+      body: JSON.stringify({ project, meta: formValues() }),
     });
     state.lastSavedSnapshot = currentSnapshot();
     return true;
@@ -1153,8 +1155,10 @@ async function saveMeta() {
 
 async function loadMeta() {
   if (!state.project) return;
+  const project = state.project;
   try {
-    const result = await api(`/api/meta?project=${encodeURIComponent(state.project)}`);
+    const result = await api(`/api/meta?project=${encodeURIComponent(project)}`);
+    if (project !== state.project) return;
     if (result.fields?.length) state.fields = result.fields;
     if (result.authorFields?.length) state.authorFields = result.authorFields;
     state.hasMeta = Boolean(result.exists);
@@ -1165,6 +1169,7 @@ async function loadMeta() {
     renderReferences(result.meta?.references);
     renderSections(result.meta?.sections);
     setFormEnabled(state.hasMeta);
+    state.formProject = state.hasMeta ? project : '';
     state.lastSavedSnapshot = currentSnapshot();
     state.compiledSnapshot = null;
     els.formNote.hidden = state.hasMeta;
@@ -1213,10 +1218,11 @@ function setBootStatus(text) {
 async function checkSystem() {
   try {
     const health = await api('/api/health');
+    const setup = /^Win/i.test(navigator.platform) ? 'setup.bat' : 'sh setup.sh';
     const problem = !health.engine
-      ? 'LaTeX belum terpasang di komputer ini, jadi PDF belum bisa dibuat. Jalankan setup.bat lalu buka WebTex lagi.'
+      ? `LaTeX belum terpasang di komputer ini, jadi PDF belum bisa dibuat. Jalankan ${setup} lalu buka WebTex lagi.`
       : !health.ieeetran
-        ? 'Paket IEEEtran belum terpasang, jadi PDF belum bisa dibuat. Jalankan setup.bat lalu buka WebTex lagi.'
+        ? `Paket IEEEtran belum terpasang, jadi PDF belum bisa dibuat. Jalankan ${setup} lalu buka WebTex lagi.`
         : '';
     els.banner.textContent = problem;
     els.banner.hidden = !problem;
@@ -1260,6 +1266,10 @@ function toggleProjectMenu(force) {
 }
 
 async function openProject(name) {
+  clearTimeout(metaTimer);
+  clearTimeout(compileTimer);
+  if (state.formProject && currentSnapshot() !== state.lastSavedSnapshot) await saveMeta();
+  state.formProject = '';
   state.project = name;
   state.pages = null;
   localStorage.setItem('webtex.project', name);
@@ -1466,6 +1476,7 @@ async function runCompile() {
       setBusy(true, 'Memuat PDF…');
       await refreshPreview();
       state.compiledSnapshot = snapshot;
+      if (result.missingCitations?.length) setStatusSticky(`Sitasi tanpa referensi: ${result.missingCitations.join(', ')}. Cek menu Referensi.`, 'bad', 8000);
     } else {
       showPreviewError(result.error ?? 'Compile gagal, lihat log.');
     }
@@ -1515,6 +1526,15 @@ document.addEventListener('click', (event) => {
 document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape') toggleProjectMenu(false);
 });
+document.addEventListener('click', (event) => {
+  for (const panel of document.querySelectorAll('.symbol-panel:not([hidden])')) {
+    if (!panel.parentElement.contains(event.target)) panel.hidden = true;
+  }
+});
+document.addEventListener('keydown', (event) => {
+  if (event.key !== 'Escape') return;
+  for (const panel of document.querySelectorAll('.symbol-panel:not([hidden])')) panel.hidden = true;
+});
 
 els.deleteProject.addEventListener('click', async () => {
   if (!state.project) return;
@@ -1536,6 +1556,7 @@ els.deleteProject.addEventListener('click', async () => {
   if (!confirmed) return;
   try {
     await api(`/api/projects/${encodeURIComponent(name)}`, { method: 'DELETE' });
+    state.formProject = '';
     state.project = '';
     await loadProjects();
     if (state.project) {
