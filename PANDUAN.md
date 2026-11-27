@@ -1,6 +1,6 @@
 # Panduan WebTex
 
-WebTex membantu menulis paper IEEE tanpa perlu hafal LaTeX. Semua berjalan di laptop atau PC kamu sendiri. Tulisanmu tidak dikirim ke internet.
+WebTex membantu menulis paper ilmiah tanpa perlu hafal LaTeX. Template yang ada: IEEE Conference, Elsevier, Springer LNCS, ACM, MDPI, dan Taylor & Francis. Semua berjalan di laptop atau PC kamu sendiri. Tulisanmu tidak dikirim ke internet.
 
 ## Syarat
 
@@ -39,7 +39,7 @@ Di macOS, file `start.command` bisa diklik dua kali setelah dijalankan sekali: `
 
 ## Cara pakai
 
-1. Klik tanda **+** di kiri atas, beri nama project.
+1. Klik tanda **+** di kiri atas, beri nama project, lalu pilih template.
 2. Isi judul, penulis, abstrak, dan bab di formulir.
 3. PDF di kanan diperbarui sendiri.
 4. Klik ikon unduh di kanan atas untuk menyimpan PDF atau Word.

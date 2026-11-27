@@ -1,14 +1,16 @@
-<img src="docs/images/logo.svg" width="72" alt="Logo WebTex">
+<p align="center">
+  <img src="docs/images/logo.svg" width="96" alt="Logo WebTex">
+</p>
 
-# WebTex
+<h1 align="center">WebTex</h1>
 
-Tulis paper IEEE tanpa hafal LaTeX. Isi formulir, PDF langsung jadi.
+<p align="center">Tulis paper ilmiah tanpa hafal LaTeX. Isi formulir, PDF langsung jadi.</p>
 
-![WebTex: tulis paper IEEE tanpa hafal LaTeX](docs/images/hero.png)
+![WebTex: tulis paper ilmiah tanpa hafal LaTeX](docs/images/hero.png)
 
 ## Apa itu WebTex
 
-WebTex adalah editor paper IEEE yang berjalan di laptop atau PC kamu sendiri. Kamu cukup mengisi judul, penulis, abstrak, dan bab di formulir. WebTex menyusunnya menjadi PDF berformat IEEE dua kolom, lalu memperbaruinya setiap kali kamu mengetik.
+WebTex adalah editor paper ilmiah yang berjalan di laptop atau PC kamu sendiri. Kamu pilih template jurnal atau konferensi, lalu mengisi judul, penulis, abstrak, dan bab di formulir. WebTex menyusunnya menjadi PDF sesuai template, lalu memperbaruinya setiap kali kamu mengetik.
 
 Hasilnya bisa diunduh sebagai PDF atau Word.
 
@@ -16,9 +18,22 @@ Hasilnya bisa diunduh sebagai PDF atau Word.
 
 - **Tanpa kode.** Judul, penulis, abstrak, dan bab diisi lewat formulir. Tabel, gambar, rumus, dan sitasi disisipkan lewat tombol di atas kotak isi bab.
 - **Hasil langsung terlihat.** PDF di sebelah kanan diperbarui otomatis. Kamu bisa memperbesar, mengecilkan, dan menggulirnya dengan mulus.
-- **Word sama rapi.** File Word memakai tata letak IEEE yang sama dengan PDF: dua kolom, judul dan penulis di atas, rumus asli Word, dan daftar pustaka.
+- **Enam template.** IEEE Conference, Elsevier, Springer LNCS, ACM, MDPI, dan Taylor & Francis. Pilih saat membuat project.
+- **Word ikut rapi.** File Word memuat judul, penulis, abstrak, bab, rumus asli Word, tabel, gambar, dan daftar pustaka. Jumlah kolomnya mengikuti template.
 - **Tulisan tetap di laptopmu.** Semua project disimpan sebagai file di folder `projects`. Tidak perlu akun.
 - **Windows, macOS, dan Linux.** Pemasangan pertama berjalan otomatis.
+
+## Teknologi
+
+| Bagian | Yang dipakai |
+|---|---|
+| Server | Node.js dengan Express dan Multer |
+| Tampilan | HTML, CSS, dan JavaScript biasa, tanpa framework dan tanpa build |
+| PDF | TinyTeX (`latexmk`, `pdflatex`, `xelatex`) |
+| Pratinjau | Penampil PDF bawaan Chrome |
+| Word | Pembuat file `.docx` buatan sendiri, tanpa Pandoc atau LibreOffice |
+| Penyimpanan | File biasa di folder `projects`, tanpa database |
+| Template | IEEEtran, elsarticle, llncs, acmart, mdpi, interact |
 
 ## Tampilan
 
@@ -28,7 +43,7 @@ Hasilnya bisa diunduh sebagai PDF atau Word.
 
 ![Tiga langkah: isi formulir, lihat hasilnya, unduh](docs/images/langkah.png)
 
-1. Klik tanda **+** di kiri atas, lalu beri nama project.
+1. Klik tanda **+** di kiri atas, beri nama project, lalu pilih template.
 2. Isi formulir. Pilih bagian di panel kiri: Info Artikel, Penulis, atau bab.
 3. Lihat PDF di sebelah kanan. Kalau ada pesan merah, baca keterangannya di atas pratinjau.
 4. Klik ikon unduh di kanan atas, lalu pilih PDF atau Word.
@@ -39,7 +54,7 @@ Urutan bab bisa diubah dengan menyeretnya di panel kiri. Pintasan **Ctrl+S** (di
 
 ![PDF dan Word dengan tampilan yang sama rapi](docs/images/pdf-word.png)
 
-File Word dibuat langsung dari isi formulirmu, jadi bisa diedit lagi di Microsoft Word. Catatan footnote halaman pertama dan gambar berformat PDF atau EPS belum ikut ke Word.
+File Word dibuat langsung dari isi formulirmu, jadi bisa diedit lagi di Microsoft Word. Tata letak Word paling mirip PDF untuk template IEEE. Template lain memakai jumlah kolom yang sama dengan PDF, tapi jenis huruf dan gaya judulnya masih memakai gaya IEEE. Catatan footnote halaman pertama dan gambar berformat PDF atau EPS belum ikut ke Word.
 
 ## Pasang
 
@@ -71,7 +86,7 @@ Panduan lengkap ada di [PANDUAN.md](PANDUAN.md).
 Tidak. Semua tulisan disimpan di folder `projects` di komputermu. Internet hanya dipakai saat pemasangan, dan untuk memuat font tampilan dari Google Fonts.
 
 **Template apa yang tersedia?**
-Saat ini IEEE Conference.
+IEEE Conference, Elsevier (`elsarticle`), Springer LNCS (`llncs`), ACM (`acmart`), MDPI (`mdpi`), dan Taylor & Francis (`interact`). Pilih saat membuat project baru. Template untuk jurnal lain, misalnya Springer `svjour3`, belum ada.
 
 **Bisa dibuka di HP?**
 Tidak. WebTex hanya untuk laptop atau PC.

@@ -433,6 +433,76 @@ function showDialog(title, bodyBuilder) {
   });
 }
 
+function customSelect(items, initial) {
+  const wrap = document.createElement('div');
+  wrap.className = 'select-wrap';
+  const trigger = document.createElement('button');
+  trigger.type = 'button';
+  trigger.className = 'select-trigger';
+  const label = document.createElement('span');
+  const chevron = document.createElement('span');
+  chevron.className = 'select-chevron';
+  chevron.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
+  trigger.append(label, chevron);
+  const menu = document.createElement('ul');
+  menu.className = 'dropdown-menu select-menu';
+  menu.hidden = true;
+  let current = initial ?? items[0].value;
+
+  const paint = () => {
+    label.textContent = items.find((item) => item.value === current)?.label ?? '';
+    for (const option of menu.children) option.firstChild.classList.toggle('selected', option.dataset.value === current);
+  };
+  const setOpen = (open) => {
+    menu.hidden = !open;
+    wrap.classList.toggle('open', open);
+    if (open) document.addEventListener('click', onOutside);
+    else document.removeEventListener('click', onOutside);
+  };
+  const onOutside = (event) => {
+    if (!wrap.contains(event.target)) setOpen(false);
+  };
+
+  for (const item of items) {
+    const entry = document.createElement('li');
+    entry.dataset.value = item.value;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'project-option';
+    button.textContent = item.label;
+    entry.appendChild(button);
+    menu.appendChild(entry);
+  }
+  trigger.addEventListener('click', () => setOpen(menu.hidden));
+  trigger.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && !menu.hidden) {
+      event.stopPropagation();
+      setOpen(false);
+    }
+  });
+  menu.addEventListener('click', (event) => {
+    const entry = event.target.closest('li');
+    if (!entry) return;
+    const changed = entry.dataset.value !== current;
+    current = entry.dataset.value;
+    paint();
+    setOpen(false);
+    trigger.focus();
+    if (changed) wrap.dispatchEvent(new Event('change'));
+  });
+
+  Object.defineProperty(wrap, 'value', {
+    get: () => current,
+    set: (value) => {
+      current = value;
+      paint();
+    },
+  });
+  wrap.append(trigger, menu);
+  paint();
+  return wrap;
+}
+
 function fieldRow(labelText, input) {
   const wrap = document.createElement('div');
   wrap.className = 'field';
@@ -512,17 +582,10 @@ async function openImageDialog(textarea) {
   const fileInput = Object.assign(document.createElement('input'), { type: 'file', accept: 'image/*' });
   const caption = Object.assign(document.createElement('input'), { type: 'text', value: 'Gambar Hasil Pengujian' });
 
-  const presetSelect = document.createElement('select');
-  for (const size of IMAGE_SIZES) {
-    const opt = document.createElement('option');
-    opt.value = size.id;
-    opt.textContent = size.label;
-    presetSelect.appendChild(opt);
-  }
-  const customOpt = document.createElement('option');
-  customOpt.value = 'custom';
-  customOpt.textContent = 'Ukuran bebas (geser slider)';
-  presetSelect.appendChild(customOpt);
+  const presetSelect = customSelect([
+    ...IMAGE_SIZES.map((size) => ({ value: size.id, label: size.label })),
+    { value: 'custom', label: 'Ukuran bebas (geser slider)' },
+  ]);
 
   const slider = Object.assign(document.createElement('input'), {
     type: 'range', min: '10', max: '100', step: '5', value: '100',
@@ -1046,7 +1109,7 @@ function renderProjectOptions(projects) {
 }
 
 function setProjectLabel(name) {
-  document.title = name ? `${name} - WebTex` : 'WebTex - Editor paper IEEE';
+  document.title = name ? `${name} - WebTex` : 'WebTex - Editor paper ilmiah';
   const label = els.projectSelect.querySelector('.project-label');
   if (label) label.textContent = name || 'belum ada';
   else els.projectSelect.textContent = name || 'belum ada';
@@ -1248,7 +1311,7 @@ async function runCompile() {
 
   compiling = true;
   els.compile.disabled = true;
-  els.compile.querySelector('span').textContent = 'Meng-compile…';
+  els.compile.querySelector('span').textContent = 'Compiling…';
   const seq = ++compileSeq;
   setBusy(true, 'Menyiapkan…');
 
@@ -1256,7 +1319,7 @@ async function runCompile() {
     if (state.hasMeta) await saveMeta();
     const snapshot = currentSnapshot();
 
-    setBusy(true, 'Meng-compile…');
+    setBusy(true, 'Compiling…');
     const result = await api('/api/compile', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -1612,18 +1675,25 @@ els.newProject.addEventListener('click', async () => {
     placeholder: 'mis. skripsi',
   });
 
+  const templateSelect = customSelect(state.templates.map((template) => ({ value: template.id, label: template.label })));
+
   const values = await showDialog('Project baru', {
+    confirmLabel: 'Buat',
     render(body) {
       const hint = document.createElement('p');
       hint.className = 'hint';
-      hint.textContent = 'Template: IEEE Conference (bab + sub-bab, daftar pustaka resmi IEEE).';
-      body.append(fieldRow('Nama project (huruf/angka/-/_)', nameInput), hint);
+      const showHint = () => {
+        hint.textContent = state.templates.find((template) => template.id === templateSelect.value)?.description ?? '';
+      };
+      templateSelect.addEventListener('change', showHint);
+      showHint();
+      body.append(fieldRow('Nama project (huruf/angka/-/_)', nameInput), fieldRow('Template', templateSelect), hint);
     },
     renderFocus() {
       nameInput.focus();
     },
     read() {
-      return { name: nameInput.value.trim() };
+      return { name: nameInput.value.trim(), template: templateSelect.value };
     },
   });
   if (!values || !values.name) return;
@@ -1632,7 +1702,7 @@ els.newProject.addEventListener('click', async () => {
     const result = await api('/api/projects', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name: values.name }),
+      body: JSON.stringify({ name: values.name, template: values.template }),
     });
     await loadProjects(values.name);
     await openProject(values.name);
@@ -1650,7 +1720,7 @@ function showBootLoading() {
     <div class="boot-box">
       <div class="boot-spinner" aria-hidden="true"></div>
       <div class="boot-title">Menyiapkan WebTex…</div>
-      <div class="boot-sub">Memuat compiler LaTeX dan template IEEE</div>
+      <div class="boot-sub">Memuat compiler LaTeX dan template</div>
     </div>`;
   document.body.appendChild(overlay);
 }
@@ -1712,7 +1782,7 @@ matchMedia('(hover: none) and (pointer: coarse)').addEventListener('change', app
     }
     appStarted = true;
     showBootLoading();
-    setBootStatus('Memuat template IEEE…');
+    setBootStatus('Memuat template…');
     await loadTemplates();
     setBootStatus('Memeriksa compiler LaTeX…');
     checkSystem();

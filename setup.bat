@@ -46,13 +46,13 @@ if not exist "%TEX_BIN%\tlmgr.bat" (
 set "NEED="
 where latexmk >nul 2>nul
 if errorlevel 1 set "NEED=1"
-for %%F in (IEEEtran.cls cite.sty algorithmic.sty iftex.sty fontspec.sty) do (
+for %%F in (IEEEtran.cls cite.sty algorithmic.sty iftex.sty fontspec.sty elsarticle.cls llncs.cls acmart.cls mathpazo.sty titlesec.sty) do (
   kpsewhich %%F >nul 2>nul
   if errorlevel 1 set "NEED=1"
 )
 if defined NEED (
   echo     Memasang paket LaTeX yang dibutuhkan...
-  call "%TEX_BIN%\tlmgr.bat" install ieeetran cite algorithms iftex latexmk fontspec xcolor amsmath amsfonts xetex
+  call "%TEX_BIN%\tlmgr.bat" install ieeetran cite algorithms iftex latexmk fontspec xcolor amsmath amsfonts xetex acmart elsarticle llncs caption enumitem fancyhdr footmisc fp hyphenat lastpage lineno microtype multirow pgf setspace soul tabto-ltx titlesec totcount newfloat aliascnt xstring totpages everyshi environ trimspaces grffile hyperxmp ifmtarg oberdiek ncctools cmap comment preprint figureversions fontaxes kastrup libertine mweights newtx upquote colortbl palatino fpl mathpazo
   if errorlevel 1 (
     echo [X] Gagal memasang paket LaTeX. Periksa koneksi internet lalu jalankan setup.bat lagi.
     goto :fail

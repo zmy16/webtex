@@ -47,6 +47,17 @@ try {
   const docx = Buffer.from(await (await fetch(`${base}/api/docx?project=${project}`)).arrayBuffer());
   check('file Word valid', docx.subarray(0, 2).toString() === 'PK' && docx.length > 5000, `${docx.length} byte`);
 
+  const { templates } = await json('/api/templates');
+  for (const template of templates) {
+    const name = `ci-${template.id}`;
+    await post('/api/projects', { name, template: template.id });
+    const result = await post('/api/compile', { project: name, main: 'main.tex' });
+    check(`template ${template.label} compile`, result.ok === true, result.error ?? `${result.pages} halaman`);
+    const word = Buffer.from(await (await fetch(`${base}/api/docx?project=${name}`)).arrayBuffer());
+    check(`template ${template.label} Word`, word.subarray(0, 2).toString() === 'PK', `${word.length} byte`);
+    await fetch(`${base}/api/projects/${name}`, { method: 'DELETE' }).catch(() => {});
+  }
+
   const desktop = await fetch(`${base}/`, { headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0) Chrome/130' } });
   const phone = await fetch(`${base}/`, { headers: { 'User-Agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0) Mobile/15E148' } });
   check('desktop boleh membuka', desktop.status === 200);
