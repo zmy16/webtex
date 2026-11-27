@@ -2,6 +2,8 @@
   "name": "webtex",
   "version": "1.0.0",
   "private": true,
+  "license": "GPL-3.0-only",
+  "author": "Raid",
   "type": "module",
   "description": "Editor LaTeX self-hosted super ringan (pengganti Overleaf untuk pemakaian pribadi)",
   "scripts": {

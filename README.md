@@ -6,6 +6,17 @@
 
 <p align="center">Tulis paper ilmiah tanpa hafal LaTeX. Isi formulir, PDF langsung jadi.</p>
 
+<p align="center">
+  <img src="https://img.shields.io/badge/Node.js-server-339933?logo=nodedotjs&logoColor=white" alt="Node.js">
+  <img src="https://img.shields.io/badge/Express-API-6e6e6e?logo=express&logoColor=white" alt="Express">
+  <img src="https://img.shields.io/badge/JavaScript-tampilan-F7DF1E?logo=javascript&logoColor=white" alt="JavaScript">
+  <img src="https://img.shields.io/badge/HTML5-halaman-E34F26?logo=html5&logoColor=white" alt="HTML5">
+  <img src="https://img.shields.io/badge/CSS-tema%20gelap-1572B6?logo=css&logoColor=white" alt="CSS">
+  <img src="https://img.shields.io/badge/LaTeX-TinyTeX-008080?logo=latex&logoColor=white" alt="LaTeX">
+  <img src="https://img.shields.io/badge/Chrome-pratinjau%20PDF-4285F4?logo=googlechrome&logoColor=white" alt="Chrome">
+  <img src="https://img.shields.io/badge/license-GPL--3.0-blue" alt="Lisensi GPL-3.0">
+</p>
+
 ![WebTex: tulis paper ilmiah tanpa hafal LaTeX](docs/images/hero.png)
 
 ## Apa itu WebTex
@@ -105,6 +116,14 @@ Unduh zip yang baru, ekstrak, lalu salin folder `projects` lamamu ke dalamnya.
 | "Port 3000 sudah dipakai" | WebTex sudah terbuka. Buka `http://127.0.0.1:3000` di browser |
 | PDF tidak berubah | Lihat pesan merah di atas pratinjau. Biasanya ada tanda `&`, `%`, atau `_` yang salah tempat |
 | Pemasangan gagal | Periksa koneksi internet, lalu jalankan lagi `setup.bat` atau `sh setup.sh` |
+
+## Lisensi
+
+WebTex memakai lisensi [GPL-3.0](LICENSE). Hak cipta (c) 2026 Raid.
+
+Kamu boleh memakai, mengubah, dan membagikan WebTex. Kalau kamu membagikan versi ubahanmu, kodenya harus tetap terbuka dengan lisensi yang sama, dan nama pembuat asli serta pemberitahuan hak cipta harus tetap ada.
+
+Lisensi ini hanya mengatur kode WebTex. File template dari penerbit tetap milik penerbitnya.
 
 ## Untuk pengembang
 
