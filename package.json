@@ -1,0 +1,16 @@
+{
+  "name": "webtex",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Editor LaTeX self-hosted super ringan (pengganti Overleaf untuk pemakaian pribadi)",
+  "scripts": {
+    "start": "node server.mjs",
+    "smoke": "node scripts/smoke-test.mjs",
+    "paket": "node scripts/buat-paket.mjs"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "multer": "^2.5.0"
+  }
+}

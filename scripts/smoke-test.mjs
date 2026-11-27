@@ -1,0 +1,66 @@
+import { spawn } from 'node:child_process';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const port = process.env.SMOKE_PORT ?? '3055';
+const base = `http://127.0.0.1:${port}`;
+const project = 'ci-smoke';
+
+const server = spawn(process.execPath, ['server.mjs'], { cwd: root, env: { ...process.env, PORT: port }, stdio: 'inherit' });
+const failures = [];
+
+const check = (name, condition, detail = '') => {
+  console.log(`${condition ? 'OK  ' : 'GAGAL'} ${name}${detail ? ` (${detail})` : ''}`);
+  if (!condition) failures.push(name);
+};
+const json = (url, options) => fetch(base + url, options).then((response) => response.json());
+const post = (url, body) => json(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+
+async function waitForServer() {
+  for (let i = 0; i < 60; i += 1) {
+    try {
+      return await json('/api/health');
+    } catch {
+      await new Promise((resolve) => setTimeout(resolve, 500));
+    }
+  }
+  throw new Error('server tidak menyala');
+}
+
+try {
+  const health = await waitForServer();
+  check('server menyala', health.ok === true);
+  check('latexmk atau pdflatex ada', Boolean(health.engine), String(health.engine));
+  check('IEEEtran terpasang', health.ieeetran === true);
+
+  const created = await post('/api/projects', { name: project });
+  check('buat project', created.ok === true);
+
+  const compiled = await post('/api/compile', { project, main: 'main.tex' });
+  check('compile PDF', compiled.ok === true, compiled.error ?? `${compiled.pages} halaman`);
+  check('jumlah halaman terbaca', Number(compiled.pages) >= 1);
+
+  const pdf = Buffer.from(await (await fetch(`${base}/pdf?project=${project}`)).arrayBuffer());
+  check('file PDF valid', pdf.subarray(0, 4).toString() === '%PDF' && pdf.length > 5000, `${pdf.length} byte`);
+
+  const docx = Buffer.from(await (await fetch(`${base}/api/docx?project=${project}`)).arrayBuffer());
+  check('file Word valid', docx.subarray(0, 2).toString() === 'PK' && docx.length > 5000, `${docx.length} byte`);
+
+  const desktop = await fetch(`${base}/`, { headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0) Chrome/130' } });
+  const phone = await fetch(`${base}/`, { headers: { 'User-Agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0) Mobile/15E148' } });
+  check('desktop boleh membuka', desktop.status === 200);
+  check('HP ditolak', phone.status === 403);
+} catch (error) {
+  failures.push(error.message);
+  console.error(error);
+} finally {
+  await fetch(`${base}/api/projects/${project}`, { method: 'DELETE' }).catch(() => {});
+  server.kill();
+}
+
+if (failures.length) {
+  console.error(`\n${failures.length} pemeriksaan gagal: ${failures.join(', ')}`);
+  process.exit(1);
+}
+console.log('\nSemua pemeriksaan lolos.');

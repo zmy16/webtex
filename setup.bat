@@ -1,0 +1,82 @@
+@echo off
+setlocal
+title WebTex - Pemasangan
+cd /d "%~dp0"
+
+set "TEX_BIN=%APPDATA%\TinyTeX\bin\windows"
+set "PATH=%ProgramFiles%\nodejs;%TEX_BIN%;%PATH%"
+
+echo ==============================================
+echo  Pemasangan WebTex
+echo ==============================================
+echo.
+
+echo [1/3] Memeriksa Node.js...
+where node >nul 2>nul
+if errorlevel 1 (
+  echo     Node.js belum ada. Memasang lewat winget, mohon tunggu...
+  winget install --id OpenJS.NodeJS.LTS -e --silent --accept-package-agreements --accept-source-agreements
+  set "PATH=%ProgramFiles%\nodejs;%PATH%"
+  where node >nul 2>nul
+  if errorlevel 1 (
+    echo.
+    echo [X] Node.js belum terpasang. Pasang manual dari https://nodejs.org ^(pilih versi LTS^), lalu jalankan setup.bat lagi.
+    goto :fail
+  )
+)
+echo     OK
+echo.
+
+echo [2/3] Memeriksa LaTeX ^(TinyTeX^)...
+if not exist "%TEX_BIN%\tlmgr.bat" (
+  echo     TinyTeX belum ada. Mengunduh dan memasang, sekitar 5-10 menit...
+  powershell -NoProfile -ExecutionPolicy Bypass -Command "$ProgressPreference='SilentlyContinue'; [Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12; Invoke-WebRequest https://yihui.org/tinytex/install-bin-windows.bat -OutFile '%TEMP%\install-tinytex.bat'"
+  if errorlevel 1 (
+    echo [X] Gagal mengunduh TinyTeX. Periksa koneksi internet lalu jalankan setup.bat lagi.
+    goto :fail
+  )
+  cmd /c "%TEMP%\install-tinytex.bat"
+  if not exist "%TEX_BIN%\tlmgr.bat" (
+    echo [X] TinyTeX belum terpasang. Jalankan setup.bat lagi.
+    goto :fail
+  )
+  call "%TEX_BIN%\tlmgr.bat" update --self
+)
+
+set "NEED="
+where latexmk >nul 2>nul
+if errorlevel 1 set "NEED=1"
+for %%F in (IEEEtran.cls cite.sty algorithmic.sty iftex.sty fontspec.sty) do (
+  kpsewhich %%F >nul 2>nul
+  if errorlevel 1 set "NEED=1"
+)
+if defined NEED (
+  echo     Memasang paket LaTeX yang dibutuhkan...
+  call "%TEX_BIN%\tlmgr.bat" install ieeetran cite algorithms iftex latexmk fontspec xcolor amsmath amsfonts xetex
+  if errorlevel 1 (
+    echo [X] Gagal memasang paket LaTeX. Periksa koneksi internet lalu jalankan setup.bat lagi.
+    goto :fail
+  )
+)
+echo     OK
+echo.
+
+echo [3/3] Memeriksa komponen WebTex...
+if not exist "node_modules\express" (
+  call npm install --omit=dev --no-audit --no-fund
+  if errorlevel 1 (
+    echo [X] Gagal memasang komponen WebTex. Periksa koneksi internet lalu jalankan setup.bat lagi.
+    goto :fail
+  )
+)
+echo     OK
+echo.
+echo Selesai. Jalankan start.bat untuk membuka WebTex.
+if /i not "%~1"=="auto" pause
+exit /b 0
+
+:fail
+echo.
+echo Pemasangan belum selesai. Baca pesan di atas, lalu jalankan setup.bat lagi.
+if /i not "%~1"=="auto" pause
+exit /b 1

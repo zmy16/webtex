@@ -1,0 +1,11 @@
+projects/*
+!projects/.gitkeep
+projects/*/out/
+node_modules/
+dist/
+*.bak
+AGENTS.md
+HANDOFF.md
+rencana.md
+log
+public/mockup-figma.html

@@ -1,0 +1,40 @@
+name: tes
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  windows-macos-linux:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: r-lib/actions/setup-tinytex@v2
+      - name: Pasang paket LaTeX
+        run: tlmgr install ieeetran cite algorithms iftex latexmk fontspec xcolor amsmath amsfonts
+      - run: npm ci --omit=dev
+      - run: node scripts/smoke-test.mjs
+
+  pemasangan-dari-nol:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Jalankan setup.sh (tanpa Node.js dan TinyTeX bawaan)
+        run: |
+          rm -rf "$HOME/.webtex"
+          PATH="/usr/bin:/bin:/usr/sbin:/sbin" sh ./setup.sh
+      - name: Uji dengan alat hasil setup.sh
+        run: |
+          . ./webtex-env.sh
+          node scripts/smoke-test.mjs
