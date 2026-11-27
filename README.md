@@ -13,7 +13,7 @@
   <img src="https://img.shields.io/badge/HTML5-halaman-E34F26?logo=html5&logoColor=white" alt="HTML5">
   <img src="https://img.shields.io/badge/CSS-tema%20gelap-1572B6?logo=css&logoColor=white" alt="CSS">
   <img src="https://img.shields.io/badge/LaTeX-TinyTeX-008080?logo=latex&logoColor=white" alt="LaTeX">
-  <img src="https://img.shields.io/badge/Chrome-pratinjau%20PDF-4285F4?logo=googlechrome&logoColor=white" alt="Chrome">
+  <img src="https://img.shields.io/badge/Chrome-preview%20PDF-4285F4?logo=googlechrome&logoColor=white" alt="Chrome">
   <img src="https://img.shields.io/badge/license-GPL--3.0-blue" alt="Lisensi GPL-3.0">
 </p>
 
@@ -23,7 +23,7 @@
 
 WebTex adalah editor paper ilmiah yang berjalan di laptop atau PC kamu sendiri. Kamu pilih template jurnal atau konferensi, lalu mengisi judul, penulis, abstrak, dan bab di formulir. WebTex menyusunnya menjadi PDF sesuai template, lalu memperbaruinya setiap kali kamu mengetik.
 
-Hasilnya bisa diunduh sebagai PDF atau Word.
+Hasilnya bisa didownload sebagai PDF atau Word.
 
 ## Kenapa WebTex
 
@@ -33,7 +33,7 @@ Hasilnya bisa diunduh sebagai PDF atau Word.
 - **Daftar pustaka dari formulir.** Tambah, ubah, dan urutkan referensi di bagian Referensi. Tombol Sitasi menyisipkan kutipan ke bab.
 - **Word ikut rapi.** File Word memuat judul, penulis, abstrak, bab, rumus asli Word, tabel, gambar, dan daftar pustaka. Gaya huruf, judul, dan jumlah kolomnya mengikuti template.
 - **Tulisan tetap di laptopmu.** Semua project disimpan sebagai file di folder `projects`. Tidak perlu akun.
-- **Windows, macOS, dan Linux.** Pemasangan pertama berjalan otomatis.
+- **Windows, macOS, dan Linux.** Setup pertama berjalan otomatis.
 
 ## Teknologi
 
@@ -42,35 +42,35 @@ Hasilnya bisa diunduh sebagai PDF atau Word.
 | Server | Node.js dengan Express dan Multer |
 | Tampilan | HTML, CSS, dan JavaScript biasa, tanpa framework dan tanpa build |
 | PDF | TinyTeX (`latexmk`, `pdflatex`, `xelatex`) |
-| Pratinjau | Penampil PDF bawaan Chrome |
+| Preview | Penampil PDF bawaan Chrome |
 | Word | Pembuat file `.docx` buatan sendiri, tanpa Pandoc atau LibreOffice |
 | Penyimpanan | File biasa di folder `projects`, tanpa database |
 | Template | IEEEtran, elsarticle, llncs, acmart, mdpi, interact |
 
 ## Tampilan
 
-![Tampilan WebTex: formulir di kiri, pratinjau PDF di kanan](docs/images/app.png)
+![Tampilan WebTex: formulir di kiri, preview PDF di kanan](docs/images/app.png)
 
 ## Cara pakai
 
-![Tiga langkah: isi formulir, lihat hasilnya, unduh](docs/images/langkah.png)
+![Tiga langkah: isi formulir, lihat hasilnya, download](docs/images/langkah.png)
 
 1. Klik tanda **+** di kiri atas, beri nama project, pilih template, lalu pilih isi awal.
 2. Isi formulir. Pilih bagian di panel kiri: Info Artikel, Penulis, Referensi, atau bab.
-3. Lihat PDF di sebelah kanan. Kalau ada pesan merah, baca keterangannya di atas pratinjau.
-4. Klik ikon unduh di kanan atas, lalu pilih PDF, Word, atau cadangan project.
+3. Lihat PDF di sebelah kanan. Kalau ada pesan merah, baca keterangannya di atas preview.
+4. Klik ikon download di kanan atas, lalu pilih PDF, Word, atau backup project.
 
 Urutan bab bisa diubah dengan menyeretnya di panel kiri. Pintasan **Ctrl+S** (di Mac **Cmd+S**) memaksa compile.
 
-## Unduh PDF dan Word
+## Download PDF dan Word
 
 ![PDF dan Word dengan tampilan yang sama rapi](docs/images/pdf-word.png)
 
 File Word dibuat langsung dari isi formulirmu, jadi bisa diedit lagi di Microsoft Word. Tiap template punya gaya Word sendiri: jenis huruf, judul, nomor bab, dan jumlah kolom. Hasilnya menyerupai PDF, tapi tidak sama persis. Catatan footnote halaman pertama dan gambar berformat PDF atau EPS belum ikut ke Word.
 
-## Pasang
+## Install
 
-Unduh file `webtex-x.y.z.zip` terbaru dari [halaman Releases](../../releases/latest), lalu ekstrak ke folder biasa. Pemasangan pertama butuh internet dan memakan waktu 5 sampai 15 menit. Ruang kosong yang dibutuhkan sekitar 1 GB.
+Download file `webtex-x.y.z.zip` terbaru dari [halaman Releases](../../releases/latest), lalu ekstrak ke folder biasa. Setup pertama butuh internet dan memakan waktu 5 sampai 15 menit. Ruang kosong yang dibutuhkan sekitar 1 GB.
 
 ### Windows
 
@@ -96,7 +96,7 @@ Panduan lengkap ada di [PANDUAN.md](PANDUAN.md).
 
 ### Apakah tulisanku dikirim ke internet?
 
-Tidak. Semua tulisan disimpan di folder `projects` di komputermu. Internet hanya dipakai saat pemasangan. Font tampilan sudah ikut di dalam WebTex.
+Tidak. Semua tulisan disimpan di folder `projects` di komputermu. Internet hanya dipakai saat setup. Font tampilan sudah ikut di dalam WebTex.
 
 ### Template apa yang tersedia?
 
@@ -106,22 +106,22 @@ IEEE Conference dan IEEE Journal (`IEEEtran`), Elsevier (`elsarticle`), Springer
 
 Tidak. WebTex hanya untuk laptop atau PC.
 
-### Bagaimana cara membuat cadangan?
+### Bagaimana cara membuat backup?
 
-Pilih **Cadangan project (.zip)** di menu unduh, atau salin folder `projects`. Untuk memulihkan, ekstrak zip itu ke dalam folder `projects`.
+Pilih **Backup project (.zip)** di menu download, atau salin folder `projects`. Untuk memulihkan, ekstrak zip itu ke dalam folder `projects`.
 
 ### Bagaimana cara memperbarui?
 
-Unduh zip yang baru, ekstrak, lalu salin folder `projects` lamamu ke dalamnya.
+Download zip yang baru, ekstrak, lalu salin folder `projects` lamamu ke dalamnya.
 
 ## Masalah umum
 
 | Masalah | Jalan keluar |
 |---|---|
-| Muncul tulisan kuning "LaTeX belum terpasang" | Windows: klik dua kali `setup.bat`. macOS dan Linux: jalankan `sh setup.sh` |
+| Muncul tulisan kuning "LaTeX belum terinstall" | Windows: klik dua kali `setup.bat`. macOS dan Linux: jalankan `sh setup.sh` |
 | "Port 3000 sudah dipakai" | WebTex sudah terbuka. Buka `http://127.0.0.1:3000` di browser |
-| PDF tidak berubah | Lihat pesan merah di atas pratinjau. Biasanya ada tanda `&`, `%`, atau `_` yang salah tempat |
-| Pemasangan gagal | Periksa koneksi internet, lalu jalankan lagi `setup.bat` atau `sh setup.sh` |
+| PDF tidak berubah | Lihat pesan merah di atas preview. Biasanya ada tanda `&`, `%`, atau `_` yang salah tempat |
+| Setup gagal | Periksa koneksi internet, lalu jalankan lagi `setup.bat` atau `sh setup.sh` |
 
 ## Lisensi
 
@@ -131,9 +131,9 @@ Kamu boleh memakai, mengubah, dan membagikan WebTex. Kalau kamu membagikan versi
 
 Lisensi ini hanya mengatur kode WebTex. File template dari penerbit tetap milik penerbitnya.
 
-## Untuk pengembang
+## Development
 
-Catatan teknis ada di [docs/PENGEMBANG.md](docs/PENGEMBANG.md). Perintah yang sering dipakai:
+Catatan teknis ada di [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md). Perintah yang sering dipakai:
 
 ```
 npm start        # jalankan server

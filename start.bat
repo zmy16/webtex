@@ -13,7 +13,7 @@ if errorlevel 1 set "READY="
 if not exist "node_modules\express" set "READY="
 
 if not defined READY (
-  echo Pemasangan awal diperlukan. Menjalankan setup.bat...
+  echo Setup awal diperlukan. Menjalankan setup.bat...
   echo.
   call setup.bat auto
   if errorlevel 1 (

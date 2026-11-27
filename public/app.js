@@ -739,7 +739,7 @@ async function openImageDialog(textarea) {
     }
     const img = document.createElement('img');
     img.src = `/api/asset?project=${encodeURIComponent(state.project)}&path=${encodeURIComponent(uploaded.path)}`;
-    img.alt = 'pratinjau';
+    img.alt = 'preview';
     const percent = Number(slider.value);
     img.style.width = `${Math.max(8, Math.round((percent / 100) * 48))}%`;
     preview.innerHTML = '';
@@ -1220,9 +1220,9 @@ async function checkSystem() {
     const health = await api('/api/health');
     const setup = /^Win/i.test(navigator.platform) ? 'setup.bat' : 'sh setup.sh';
     const problem = !health.engine
-      ? `LaTeX belum terpasang di komputer ini, jadi PDF belum bisa dibuat. Jalankan ${setup} lalu buka WebTex lagi.`
+      ? `LaTeX belum terinstall di komputer ini, jadi PDF belum bisa dibuat. Jalankan ${setup} lalu buka WebTex lagi.`
       : !health.ieeetran
-        ? `Paket IEEEtran belum terpasang, jadi PDF belum bisa dibuat. Jalankan ${setup} lalu buka WebTex lagi.`
+        ? `Package IEEEtran belum terinstall, jadi PDF belum bisa dibuat. Jalankan ${setup} lalu buka WebTex lagi.`
         : '';
     els.banner.textContent = problem;
     els.banner.hidden = !problem;
@@ -1689,7 +1689,7 @@ els.splitter?.addEventListener('keydown', (event) => {
 els.previewFull?.addEventListener('click', () => {
   const max = els.workspace.classList.toggle('preview-max');
   els.previewFull.classList.toggle('max-icon', max);
-  els.previewFull.title = max ? 'Kembalikan tata letak' : 'Perbesar pratinjau';
+  els.previewFull.title = max ? 'Kembalikan tata letak' : 'Perbesar preview';
   if (!max) applySplit(Number(localStorage.getItem(SPLIT_KEY)) || 50);
 });
 
@@ -1748,15 +1748,15 @@ async function downloadAs(format) {
     const project = encodeURIComponent(state.project);
     if (format === 'pdf') {
       if (state.compiledSnapshot !== currentSnapshot()) await runCompile();
-      if (state.compiledSnapshot !== currentSnapshot()) throw new Error('compile gagal, PDF belum bisa diunduh');
+      if (state.compiledSnapshot !== currentSnapshot()) throw new Error('compile gagal, PDF belum bisa didownload');
       await downloadFile(`/pdf?project=${project}&download=1`, `${state.project}.pdf`);
     } else if (format === 'zip') {
-      await downloadFile(`/api/backup?project=${project}`, `${state.project}-cadangan.zip`);
+      await downloadFile(`/api/backup?project=${project}`, `${state.project}-backup.zip`);
     } else {
       setStatus('menyiapkan file Word…', '');
       await downloadFile(`/api/docx?project=${project}`, `${state.project}.docx`);
     }
-    setStatus(`${{ pdf: 'PDF', docx: 'Word', zip: 'Cadangan' }[format]} diunduh`, 'ok');
+    setStatus(`${{ pdf: 'PDF', docx: 'Word', zip: 'Backup' }[format]} didownload`, 'ok');
   } catch (error) {
     setStatus(error.message, 'bad');
   }
@@ -1962,7 +1962,7 @@ matchMedia('(hover: none) and (pointer: coarse)').addEventListener('change', app
       return;
     }
     await loadMeta();
-    setBootStatus('Menyiapkan pratinjau…');
+    setBootStatus('Menyiapkan preview…');
     await syncPreviewWithServer();
     hideBootLoading();
     runCompile();

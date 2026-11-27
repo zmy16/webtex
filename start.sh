@@ -3,7 +3,7 @@ cd "$(dirname "$0")" || exit 1
 . ./webtex-env.sh
 
 if ! node_ok || ! command -v latexmk >/dev/null 2>&1 || [ ! -d node_modules/express ]; then
-  echo "Pemasangan awal diperlukan. Menjalankan setup.sh..."
+  echo "Setup awal diperlukan. Menjalankan setup.sh..."
   echo ""
   sh ./setup.sh auto || exit 1
   . ./webtex-env.sh

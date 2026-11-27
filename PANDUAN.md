@@ -5,21 +5,21 @@ WebTex membantu menulis paper ilmiah tanpa perlu hafal LaTeX. Template yang ada:
 ## Syarat
 
 - Windows 10 atau 11, macOS, atau Linux (Ubuntu, Debian, Fedora, dan sejenisnya)
-- Koneksi internet, hanya untuk pemasangan pertama
+- Koneksi internet, hanya untuk setup pertama
 - Ruang kosong sekitar 1 GB
 
-## Pasang dan jalankan di Windows
+## Install dan jalankan di Windows
 
 1. Ekstrak file zip WebTex ke folder biasa, misalnya `Documents\webtex`.
 2. Klik dua kali `start.bat`.
-3. Pemasangan pertama berjalan sendiri dan memakan waktu 5 sampai 15 menit. Jangan tutup jendelanya.
+3. Setup pertama berjalan sendiri dan memakan waktu 5 sampai 15 menit. Jangan tutup jendelanya.
 4. Setelah selesai, browser terbuka di `http://127.0.0.1:3000`.
 
 Kalau Windows menampilkan peringatan biru "Windows protected your PC", klik **More info**, lalu **Run anyway**.
 
-Untuk membuka lagi nanti, klik dua kali `start.bat`. Tutup jendela hitamnya untuk mematikan WebTex. Kalau pemasangan gagal, klik dua kali `setup.bat` untuk mengulang.
+Untuk membuka lagi nanti, klik dua kali `start.bat`. Tutup jendela hitamnya untuk mematikan WebTex. Kalau setup gagal, klik dua kali `setup.bat` untuk mengulang.
 
-## Pasang dan jalankan di macOS atau Linux
+## Install dan jalankan di macOS atau Linux
 
 1. Ekstrak zip WebTex ke folder biasa.
 2. Buka Terminal di folder itu.
@@ -29,11 +29,11 @@ Untuk membuka lagi nanti, klik dua kali `start.bat`. Tutup jendela hitamnya untu
 sh start.sh
 ```
 
-4. Pemasangan pertama berjalan sendiri (5 sampai 15 menit). Setelah selesai, browser terbuka di `http://127.0.0.1:3000`.
+4. Setup pertama berjalan sendiri (5 sampai 15 menit). Setelah selesai, browser terbuka di `http://127.0.0.1:3000`.
 
-Kebutuhan dasar yang biasanya sudah ada: `curl`, `perl`, dan `tar`. Kalau belum, pasang dulu, misalnya `sudo apt install curl perl xz-utils` di Ubuntu atau Debian.
+Kebutuhan dasar yang biasanya sudah ada: `curl`, `perl`, dan `tar`. Kalau belum, install dulu, misalnya `sudo apt install curl perl xz-utils` di Ubuntu atau Debian.
 
-Untuk mematikan WebTex, tekan Ctrl+C di Terminal. Kalau pemasangan gagal, jalankan `sh setup.sh` untuk mengulang.
+Untuk mematikan WebTex, tekan Ctrl+C di Terminal. Kalau setup gagal, jalankan `sh setup.sh` untuk mengulang.
 
 Di macOS, file `start.command` bisa diklik dua kali setelah dijalankan sekali: `chmod +x start.command`.
 
@@ -42,21 +42,21 @@ Di macOS, file `start.command` bisa diklik dua kali setelah dijalankan sekali: `
 1. Klik tanda **+** di kiri atas, beri nama project, lalu pilih template.
 2. Isi judul, penulis, abstrak, dan bab di formulir.
 3. PDF di kanan diperbarui sendiri.
-4. Klik ikon unduh di kanan atas untuk menyimpan PDF atau Word.
+4. Klik ikon download di kanan atas untuk menyimpan PDF atau Word.
 
 Pintasan: **Ctrl+S** (di Mac: **Cmd+S**) memaksa compile.
 
 ## Tempat data
 
-Semua tulisanmu ada di folder `projects` di dalam folder WebTex. Salin folder itu untuk membuat cadangan, atau pilih **Cadangan project (.zip)** di menu unduh.
+Semua tulisanmu ada di folder `projects` di dalam folder WebTex. Salin folder itu untuk membuat backup, atau pilih **Backup project (.zip)** di menu download.
 
 ## Masalah umum
 
 | Masalah | Jalan keluar |
 |---|---|
-| Muncul tulisan kuning "LaTeX belum terpasang" | Windows: klik dua kali `setup.bat`. macOS dan Linux: jalankan `sh setup.sh` |
+| Muncul tulisan kuning "LaTeX belum terinstall" | Windows: klik dua kali `setup.bat`. macOS dan Linux: jalankan `sh setup.sh` |
 | "Port 3000 sudah dipakai" | WebTex sudah terbuka. Buka `http://127.0.0.1:3000` di browser |
-| PDF tidak berubah | Lihat pesan merah di atas pratinjau. Biasanya ada tanda `&`, `%`, atau `_` yang salah tempat |
+| PDF tidak berubah | Lihat pesan merah di atas preview. Biasanya ada tanda `&`, `%`, atau `_` yang salah tempat |
 | Dibuka di HP tidak bisa | WebTex hanya untuk laptop atau PC |
 | Windows menanyakan izin firewall | Pilih Batal. WebTex hanya perlu jalan di komputer ini |
-| Linux: "xz is required" | Pasang xz: `sudo apt install xz-utils` |
+| Linux: "xz is required" | Install xz: `sudo apt install xz-utils` |

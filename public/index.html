@@ -45,17 +45,17 @@
       </div>
 
       <div class="segmented seg-control" id="view-presets" role="group" aria-label="Preset lebar panel" style="margin-right:8px;">
-        <button type="button" class="preset seg-item active" data-split="50" title="Editor 50% &middot; pratinjau 50%"><span class="preset-label">50&thinsp;:&thinsp;50</span></button>
-        <button type="button" class="preset seg-item" data-split="70" title="Editor 70% &middot; pratinjau 30% — fokus menulis"><span class="preset-label">70&thinsp;:&thinsp;30</span></button>
-        <button type="button" class="preset seg-item" data-split="30" title="Editor 30% &middot; pratinjau 70% — fokus membaca"><span class="preset-label">30&thinsp;:&thinsp;70</span></button>
+        <button type="button" class="preset seg-item active" data-split="50" title="Editor 50% &middot; preview 50%"><span class="preset-label">50&thinsp;:&thinsp;50</span></button>
+        <button type="button" class="preset seg-item" data-split="70" title="Editor 70% &middot; preview 30% — fokus menulis"><span class="preset-label">70&thinsp;:&thinsp;30</span></button>
+        <button type="button" class="preset seg-item" data-split="30" title="Editor 30% &middot; preview 70% — fokus membaca"><span class="preset-label">30&thinsp;:&thinsp;70</span></button>
       </div>
 
       <div class="download-wrap" id="download-wrap">
-        <button type="button" id="download" class="fig-btn icon-only" title="Unduh" aria-label="Unduh" aria-haspopup="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg></button>
+        <button type="button" id="download" class="fig-btn icon-only" title="Download" aria-label="Download" aria-haspopup="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg></button>
         <ul id="download-menu" class="dropdown-menu" role="menu" hidden>
-          <button type="button" class="project-option" data-format="pdf"><span class="opt-text"><span>Unduh PDF</span><span class="opt-hint">Sama dengan pratinjau</span></span></button>
-          <button type="button" class="project-option" data-format="docx"><span class="opt-text"><span>Unduh Word (.docx)</span><span class="opt-hint">Bisa diedit di Microsoft Word</span></span></button>
-          <button type="button" class="project-option" data-format="zip"><span class="opt-text"><span>Cadangan project (.zip)</span><span class="opt-hint">Semua file project, untuk disimpan</span></span></button>
+          <button type="button" class="project-option" data-format="pdf"><span class="opt-text"><span>Download PDF</span><span class="opt-hint">Sama dengan preview</span></span></button>
+          <button type="button" class="project-option" data-format="docx"><span class="opt-text"><span>Download Word (.docx)</span><span class="opt-hint">Bisa diedit di Microsoft Word</span></span></button>
+          <button type="button" class="project-option" data-format="zip"><span class="opt-text"><span>Backup project (.zip)</span><span class="opt-hint">Semua file project, untuk disimpan</span></span></button>
         </ul>
       </div>
       <button id="compile" type="button" class="fig-btn primary" title="Compile (Ctrl+S)"><span>Compile</span></button>
@@ -74,7 +74,7 @@
         <ol class="welcome-steps">
           <li><b>Isi formulir</b><span>Judul, penulis, abstrak, bab, dan referensi.</span></li>
           <li><b>Lihat hasilnya</b><span>PDF diperbarui otomatis di sebelah kanan.</span></li>
-          <li><b>Unduh</b><span>Simpan sebagai PDF atau Word.</span></li>
+          <li><b>Download</b><span>Simpan sebagai PDF atau Word.</span></li>
         </ol>
       </div>
     </section>
@@ -124,13 +124,13 @@
 
     <section class="pane-right preview-pane" id="preview-pane" style="display:flex; flex-direction:column;">
       <div class="canvas-toolbar" style="height:42px; display:flex; align-items:center; justify-content:space-between; padding:0 12px; background:var(--bg-panel); border-bottom:1px solid var(--border);">
-        <span style="font-size:13px; font-weight:600; color:var(--fg);">Pratinjau PDF</span>
+        <span style="font-size:13px; font-weight:600; color:var(--fg);">Preview PDF</span>
         <div style="display:flex; align-items:center; gap:4px;">
           <button type="button" id="zoom-out" class="fig-btn icon-only" title="Perkecil" aria-label="Perkecil"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/></svg></button>
           <button type="button" id="zoom-label" class="fig-btn zoom-label" title="Klik untuk kembali ke ukuran pas selebar panel">100%</button>
           <button type="button" id="zoom-in" class="fig-btn icon-only" title="Perbesar" aria-label="Perbesar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></button>
           <span class="toolbar-divider" aria-hidden="true"></span>
-          <button type="button" id="preview-full" class="fig-btn icon-only" title="Perbesar pratinjau" aria-label="Perbesar pratinjau"><svg class="ic-expand" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg><svg class="ic-shrink" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/></svg></button>
+          <button type="button" id="preview-full" class="fig-btn icon-only" title="Perbesar preview" aria-label="Perbesar preview"><svg class="ic-expand" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg><svg class="ic-shrink" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/></svg></button>
         </div>
         <div id="compile-progress" class="compile-progress" hidden></div>
       </div>

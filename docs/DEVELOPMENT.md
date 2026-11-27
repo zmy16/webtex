@@ -1,4 +1,4 @@
-# Catatan pengembang WebTex
+# Development notes WebTex
 
 Editor LaTeX self-hosted super ringan — pengganti Overleaf untuk pemakaian pribadi.
 Satu proses Node, satu folder project, tanpa database, tanpa Docker, tanpa Redis.
@@ -20,8 +20,8 @@ Hanya **Node.js 18+** dan **distribusi TeX yang punya `latexmk`**.
 Windows — pilih salah satu:
 
 ```powershell
-# Opsi A (paling ramping, ~200-400 MB, paket diunduh on-demand)
-# Unduh dan jalankan installer resmi:
+# Opsi A (paling ramping, ~200-400 MB, paket didownload on-demand)
+# Download dan jalankan installer resmi:
 #   https://yihui.org/tinytex/install-bin-windows.bat
 
 # Opsi B (GUI + auto-install paket saat dipakai)
@@ -41,9 +41,9 @@ pdflatex -v
 
 ## Jalankan (user biasa)
 
-Klik dua kali `start.bat`. Pemasangan Node.js, TinyTeX, dan paket LaTeX berjalan otomatis saat pertama kali (lihat `PANDUAN.md`). Untuk membagikan ke orang lain, jalankan `npm run paket` dan kirim file zip di folder `dist`. Di macOS dan Linux jalankan `sh start.sh`.
+Klik dua kali `start.bat`. Setup Node.js, TinyTeX, dan package LaTeX berjalan otomatis saat pertama kali (lihat `PANDUAN.md`). Untuk membagikan ke orang lain, jalankan `npm run paket` dan kirim file zip di folder `dist`. Di macOS dan Linux jalankan `sh start.sh`.
 
-## Jalankan (pengembang)
+## Run (development)
 
 ```powershell
 cd D:\Raid\Coding\Project\webtex
@@ -99,7 +99,7 @@ Dua hal yang perlu diingat:
   `journal` — spacing-nya hanya aktif di mode `conference` (lihat `IEEEtran.cls`
   baris 4570–4584). Di mode journal, pakai `\\` eksplisit seperti di atas.
 - Jangan pakai `\texttt{...}` untuk email di `IEEEtran` dengan TinyTeX: font `pcr`
-  (Courier) tidak ikut terpasang, compile gagal dengan
+  (Courier) tidak ikut terinstall, compile gagal dengan
   `Font OT1/pcr/m/n ... Metric (TFM) file not found`. Pakai teks biasa, atau
   `tlmgr install courier` kalau memang butuh monospace.
 
@@ -114,7 +114,7 @@ Example University, London, United Kingdom (e-mail: ada@example.edu).}}
 ## Paket LaTeX tambahan
 
 TinyTeX hanya membawa paket dasar. `IEEEtran.cls` dan `IEEEtran.bst` **tidak**
-termasuk, jadi dipasang manual sekali:
+termasuk, jadi diinstall manual sekali:
 
 ```powershell
 # kalau tlmgr mengeluh "tlmgr itself needs to be updated":
@@ -125,11 +125,11 @@ tlmgr install ieeetran
 Nama paket TeX Live huruf kecil — `IEEEtran` gagal, `ieeetran` berhasil.
 Cek keberadaan file dengan `kpsewhich IEEEtran.cls`.
 
-## Unduh PDF dan Word
+## Download PDF dan Word
 
-Tombol unduh di topbar punya dua pilihan. Word (.docx) dibuat langsung dari data formulir: judul, penulis, abstrak, bab, sub-bab, daftar, rumus (rumus native Word), tabel, gambar, sitasi `[n]`, referensi silang (`\ref`, `\eqref`), dan daftar pustaka. Tata letak memakai gaya IEEE (Times New Roman 10 pt, letter). Tiap template punya `docx.theme` (lihat `THEMES` di `lib/docx-parts.mjs`) untuk huruf, judul, nomor bab, dan daftar pustaka, serta `docx.columns` untuk jumlah kolom isi. Judul dan penulis selalu satu kolom.
+Tombol download di topbar punya dua pilihan. Word (.docx) dibuat langsung dari data formulir: judul, penulis, abstrak, bab, sub-bab, daftar, rumus (rumus native Word), tabel, gambar, sitasi `[n]`, referensi silang (`\ref`, `\eqref`), dan daftar pustaka. Tata letak memakai gaya IEEE (Times New Roman 10 pt, letter). Tiap template punya `docx.theme` (lihat `THEMES` di `lib/docx-parts.mjs`) untuk huruf, judul, nomor bab, dan daftar pustaka, serta `docx.columns` untuk jumlah kolom isi. Judul dan penulis selalu satu kolom.
 
-Batas export Word: catatan kaki pertama (`\thanks`), float yang naik ke atas kolom, dan paket LaTeX khusus tidak ikut. Perintah yang tidak dikenal dibuang atau ditampilkan isinya saja.
+Batas export Word: catatan kaki pertama (`\thanks`), float yang naik ke atas kolom, dan package LaTeX khusus tidak ikut. Perintah yang tidak dikenal dibuang atau ditampilkan isinya saja.
 
 ## Mode formulir — untuk yang tidak mau menulis sintaks
 
@@ -184,8 +184,8 @@ kamu bisa `git init`, sync Dropbox, atau buka dengan VS Code kapan saja.
 | PUT | `/api/meta` | simpan formulir (`{project, meta}`) → regenerate `meta.tex` |
 | DELETE | `/api/projects/:name` | hapus project (permanen) |
 | POST | `/api/compile` | compile (`{project,main}`) |
-| GET | `/pdf?project=` | ambil PDF hasil compile (`&download=1` untuk unduh) |
-| GET | `/api/docx?project=` | unduh Word (.docx) dari formulir, tanpa perlu compile |
+| GET | `/pdf?project=` | ambil PDF hasil compile (`&download=1` untuk download) |
+| GET | `/api/docx?project=` | download Word (.docx) dari formulir, tanpa perlu compile |
 | POST | `/api/upload` | unggah gambar ke `images/` project |
 
 Semua path divalidasi terhadap direktori project (`lib/paths.mjs`); permintaan

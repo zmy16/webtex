@@ -37,4 +37,4 @@ FOLDERS.forEach(walk);
 mkdirSync(outDir, { recursive: true });
 const target = path.join(outDir, `${name}.zip`);
 writeFileSync(target, zip(entries));
-console.log(`Paket siap: ${target} (${(statSync(target).size / 1048576).toFixed(1)} MB, ${entries.length} berkas)`);
+console.log(`Package siap: ${target} (${(statSync(target).size / 1048576).toFixed(1)} MB, ${entries.length} file)`);

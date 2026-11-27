@@ -32,7 +32,7 @@ try {
   const health = await waitForServer();
   check('server menyala', health.ok === true);
   check('latexmk atau pdflatex ada', Boolean(health.engine), String(health.engine));
-  check('IEEEtran terpasang', health.ieeetran === true);
+  check('IEEEtran terinstall', health.ieeetran === true);
 
   const created = await post('/api/projects', { name: project });
   check('buat project', created.ok === true);
@@ -59,7 +59,7 @@ try {
   }
 
   const backup = Buffer.from(await (await fetch(`${base}/api/backup?project=${project}`)).arrayBuffer());
-  check('cadangan zip valid', backup.subarray(0, 2).toString() === 'PK' && backup.length > 500, `${backup.length} byte`);
+  check('backup zip valid', backup.subarray(0, 2).toString() === 'PK' && backup.length > 500, `${backup.length} byte`);
 
   await post('/api/projects', { name: 'ci-contoh', template: 'elsevier', sample: true });
   const sampleMeta = await json('/api/meta?project=ci-contoh');

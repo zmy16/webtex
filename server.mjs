@@ -225,7 +225,7 @@ app.get('/api/backup', async (req, res) => {
     };
     await walk(dir, '');
     res.setHeader('Content-Type', 'application/zip');
-    res.setHeader('Content-Disposition', attachmentName(`${project}-cadangan`, 'zip'));
+    res.setHeader('Content-Disposition', attachmentName(`${project}-backup`, 'zip'));
     res.setHeader('Cache-Control', 'no-store');
     res.send(zip(entries));
   } catch (error) {
