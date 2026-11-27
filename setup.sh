@@ -60,12 +60,12 @@ fi
 
 NEED=""
 command -v latexmk >/dev/null 2>&1 || NEED=1
-for FILE_NAME in IEEEtran.cls cite.sty algorithmic.sty iftex.sty fontspec.sty elsarticle.cls llncs.cls acmart.cls mathpazo.sty titlesec.sty; do
+for FILE_NAME in IEEEtran.cls cite.sty algorithmic.sty iftex.sty fontspec.sty elsarticle.cls llncs.cls acmart.cls mathpazo.sty titlesec.sty pcrr8t.tfm; do
   kpsewhich "$FILE_NAME" >/dev/null 2>&1 || NEED=1
 done
 if [ -n "$NEED" ]; then
   say "    Memasang paket LaTeX yang dibutuhkan..."
-  tlmgr install ieeetran cite algorithms iftex latexmk fontspec xcolor amsmath amsfonts xetex acmart elsarticle llncs caption enumitem fancyhdr footmisc fp hyphenat lastpage lineno microtype multirow pgf setspace soul tabto-ltx titlesec totcount newfloat aliascnt xstring totpages everyshi environ trimspaces grffile hyperxmp ifmtarg oberdiek ncctools cmap comment preprint figureversions fontaxes kastrup libertine mweights newtx upquote colortbl palatino fpl mathpazo || fail "Gagal memasang paket LaTeX. Periksa koneksi internet."
+  tlmgr install ieeetran courier cite algorithms iftex latexmk fontspec xcolor amsmath amsfonts xetex acmart elsarticle llncs caption enumitem fancyhdr footmisc fp hyphenat lastpage lineno microtype multirow pgf setspace soul tabto-ltx titlesec totcount newfloat aliascnt xstring totpages everyshi environ trimspaces grffile hyperxmp ifmtarg oberdiek ncctools cmap comment preprint figureversions fontaxes kastrup libertine mweights newtx upquote colortbl palatino fpl mathpazo || fail "Gagal memasang paket LaTeX. Periksa koneksi internet."
 fi
 say "    OK"
 say ""
