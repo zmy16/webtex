@@ -51,7 +51,7 @@ npm install      # hanya express
 npm start        # http://127.0.0.1:3000
 ```
 
-Buka `http://127.0.0.1:3000`, klik **+ Project**, tulis, tekan **Compile**
+Buka `http://127.0.0.1:3000`, klik **Project baru** di Home, tulis, tekan **Compile**
 (atau `Ctrl+S`).
 
 ## Template
@@ -76,8 +76,9 @@ Template hanya menulis file yang **belum ada** — project lama tidak akan terti
 
 ## Project
 
+- **Home**: halaman awal berisi kartu semua project (thumbnail PDF dimuat lazy lewat `IntersectionObserver`, hanya yang terlihat). Klik logo untuk kembali. Menu kartu: buka, ganti nama, duplikat, backup, hapus. Tombol **Restore backup** mengimpor zip.
 - **Pilih project**: dropdown di kiri atas (berisi semua project di `projects/`).
-- **+ Project**: dialog nama project → dibuat dengan template pilihan (IEEE Conference, IEEE Journal, Elsevier, Springer LNCS, ACM, MDPI, atau Taylor & Francis) dan isi awal (bawaan template atau contoh paper dari `lib/sample-content.mjs`).
+- **+ Project**: dialog nama project → dibuat dengan template pilihan (IEEE Conference, IEEE Journal, Elsevier, Springer LNCS, ACM, MDPI, atau Taylor & Francis).
 - **Hapus**: tombol merah di kanan `+ Project`. Meminta konfirmasi, lalu menghapus
   folder project beserta seluruh isinya secara permanen.
 
@@ -183,6 +184,9 @@ kamu bisa `git init`, sync Dropbox, atau buka dengan VS Code kapan saja.
 | GET | `/api/meta?project=` | data artikel (`exists:false` untuk project lama) |
 | PUT | `/api/meta` | simpan formulir (`{project, meta}`) → regenerate `meta.tex` |
 | DELETE | `/api/projects/:name` | hapus project (permanen) |
+| POST | `/api/projects/:name/rename` | ganti nama project (`{to}`) |
+| POST | `/api/projects/:name/duplicate` | duplikat project tanpa folder `out` |
+| POST | `/api/restore` | pulihkan project dari zip backup (multipart `file`) |
 | POST | `/api/compile` | compile (`{project,main}`) |
 | GET | `/pdf?project=` | ambil PDF hasil compile (`&download=1` untuk download) |
 | GET | `/api/docx?project=` | download Word (.docx) dari formulir, tanpa perlu compile |

@@ -9,6 +9,7 @@ import { AUTHOR_FIELDS, META_FIELDS } from './lib/metadata.mjs';
 import { buildDocx } from './lib/docx.mjs';
 import { Store } from './lib/projects.mjs';
 import { listTemplates } from './lib/templates.mjs';
+import { unzip } from './lib/unzip.mjs';
 import { zip } from './lib/zip.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -38,6 +39,12 @@ const upload = multer({
     const ext = path.extname(file.originalname).toLowerCase();
     callback(null, IMAGE_EXT.has(ext));
   },
+});
+
+const restoreUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 60 * 1024 * 1024, files: 1 },
+  fileFilter: (_req, file, callback) => callback(null, path.extname(file.originalname).toLowerCase() === '.zip'),
 });
 
 const safeFileName = (original) => {
@@ -100,8 +107,36 @@ app.post('/api/projects', async (req, res) => {
   try {
     const name = String(req.body?.name ?? '').trim();
     const template = req.body?.template ?? undefined;
-    const result = await store.createProject(name, template, req.body?.sample === true);
+    const result = await store.createProject(name, template);
     res.json({ ok: true, project: name, template: result.template, files: result.files });
+  } catch (error) {
+    fail(res, error);
+  }
+});
+
+app.post('/api/projects/:name/rename', async (req, res) => {
+  try {
+    if (compileRuns.has(req.params.name)) throw new Error('Project sedang di-compile. Tunggu sebentar lalu coba lagi.');
+    const to = String(req.body?.to ?? '').trim();
+    await store.renameProject(String(req.params.name ?? ''), to);
+    res.json({ ok: true, project: to });
+  } catch (error) {
+    fail(res, error);
+  }
+});
+
+app.post('/api/projects/:name/duplicate', async (req, res) => {
+  try {
+    res.json({ ok: true, project: await store.duplicateProject(String(req.params.name ?? '')) });
+  } catch (error) {
+    fail(res, error);
+  }
+});
+
+app.post('/api/restore', restoreUpload.single('file'), async (req, res) => {
+  try {
+    if (!req.file) throw new Error('Pilih file backup berformat .zip.');
+    res.json({ ok: true, project: await store.restoreProject(unzip(req.file.buffer)) });
   } catch (error) {
     fail(res, error);
   }

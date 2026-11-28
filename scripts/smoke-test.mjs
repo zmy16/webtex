@@ -61,10 +61,16 @@ try {
   const backup = Buffer.from(await (await fetch(`${base}/api/backup?project=${project}`)).arrayBuffer());
   check('backup zip valid', backup.subarray(0, 2).toString() === 'PK' && backup.length > 500, `${backup.length} byte`);
 
-  await post('/api/projects', { name: 'ci-contoh', template: 'elsevier', sample: true });
-  const sampleMeta = await json('/api/meta?project=ci-contoh');
-  check('contoh paper terisi', sampleMeta.meta?.references?.length === 3 && sampleMeta.meta?.sections?.length === 4);
-  await fetch(`${base}/api/projects/ci-contoh`, { method: 'DELETE' }).catch(() => {});
+  const duplicated = await post(`/api/projects/${project}/duplicate`, {});
+  check('duplikat project', duplicated.ok === true, duplicated.project);
+  const renamed = await post(`/api/projects/${duplicated.project}/rename`, { to: 'ci-ganti-nama' });
+  check('ganti nama project', renamed.ok === true);
+  const restoreForm = new FormData();
+  restoreForm.append('file', new Blob([backup]), 'backup.zip');
+  const restored = await (await fetch(`${base}/api/restore`, { method: 'POST', body: restoreForm })).json();
+  check('restore backup', restored.ok === true, restored.project);
+  for (const name of ['ci-ganti-nama', restored.project]) await fetch(`${base}/api/projects/${name}`, { method: 'DELETE' }).catch(() => {});
+
 
   const desktop = await fetch(`${base}/`, { headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0) Chrome/130' } });
   const phone = await fetch(`${base}/`, { headers: { 'User-Agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0) Mobile/15E148' } });

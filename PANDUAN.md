@@ -39,7 +39,7 @@ Di macOS, file `start.command` bisa diklik dua kali setelah dijalankan sekali: `
 
 ## Cara pakai
 
-1. Klik tanda **+** di kiri atas, beri nama project, lalu pilih template.
+1. Di Home, klik kartu **Project baru**, beri nama project, lalu pilih template.
 2. Isi judul, penulis, abstrak, dan bab di formulir.
 3. PDF di kanan diperbarui sendiri.
 4. Klik ikon download di kanan atas untuk menyimpan PDF atau Word.
@@ -48,7 +48,7 @@ Pintasan: **Ctrl+S** (di Mac: **Cmd+S**) memaksa compile.
 
 ## Tempat data
 
-Semua tulisanmu ada di folder `projects` di dalam folder WebTex. Salin folder itu untuk membuat backup, atau pilih **Backup project (.zip)** di menu download.
+Semua tulisanmu ada di folder `projects` di dalam folder WebTex. Salin folder itu untuk membuat backup, atau pilih **Backup project (.zip)** di menu download. Untuk memulihkan, klik **Restore backup** di Home.
 
 ## Masalah umum
 

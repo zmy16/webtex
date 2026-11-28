@@ -29,7 +29,8 @@ Hasilnya bisa didownload sebagai PDF atau Word.
 
 - **Tanpa kode.** Judul, penulis, abstrak, dan bab diisi lewat formulir. Tabel, gambar, rumus, dan sitasi disisipkan lewat tombol di atas kotak isi bab.
 - **Hasil langsung terlihat.** PDF di sebelah kanan diperbarui otomatis. Kamu bisa memperbesar, mengecilkan, dan menggulirnya dengan mulus.
-- **Tujuh template.** IEEE Conference, IEEE Journal, Elsevier, Springer LNCS, ACM, MDPI, dan Taylor & Francis. Pilih saat membuat project. Kamu juga boleh mulai dari contoh paper lengkap.
+- **Tujuh template.** IEEE Conference, IEEE Journal, Elsevier, Springer LNCS, ACM, MDPI, dan Taylor & Francis. Pilih saat membuat project. Isi bawaannya diambil dari contoh resmi penerbit.
+- **Home untuk semua project.** Lihat semua project dengan thumbnail PDF, lalu buka, ganti nama, duplikat, backup, atau hapus. Klik logo WebTex untuk kembali ke Home.
 - **Daftar pustaka dari formulir.** Tambah, ubah, dan urutkan referensi di bagian Referensi. Tombol Sitasi menyisipkan kutipan ke bab.
 - **Word ikut rapi.** File Word memuat judul, penulis, abstrak, bab, rumus asli Word, tabel, gambar, dan daftar pustaka. Gaya huruf, judul, dan jumlah kolomnya mengikuti template.
 - **Tulisan tetap di laptopmu.** Semua project disimpan sebagai file di folder `projects`. Tidak perlu akun.
@@ -55,7 +56,7 @@ Hasilnya bisa didownload sebagai PDF atau Word.
 
 ![Tiga langkah: isi formulir, lihat hasilnya, download](docs/images/langkah.png)
 
-1. Klik tanda **+** di kiri atas, beri nama project, pilih template, lalu pilih isi awal.
+1. Di Home, klik kartu **Project baru**, beri nama project, lalu pilih template.
 2. Isi formulir. Pilih bagian di panel kiri: Info Artikel, Penulis, Referensi, atau bab.
 3. Lihat PDF di sebelah kanan. Kalau ada pesan merah, baca keterangannya di atas preview.
 4. Klik ikon download di kanan atas, lalu pilih PDF, Word, atau backup project.
@@ -100,7 +101,7 @@ Tidak. Semua tulisan disimpan di folder `projects` di komputermu. Internet hanya
 
 ### Template apa yang tersedia?
 
-IEEE Conference dan IEEE Journal (`IEEEtran`), Elsevier (`elsarticle`), Springer LNCS (`llncs`), ACM (`acmart`), MDPI (`mdpi`), dan Taylor & Francis (`interact`). Pilih saat membuat project baru. Template untuk jurnal lain, misalnya Springer `svjour3`, belum ada.
+IEEE Conference dan IEEE Journal (`IEEEtran`), Elsevier (`elsarticle`), Springer LNCS (`llncs`), ACM (`acmart`), MDPI (`mdpi`), dan Taylor & Francis (`interact`). Pilih saat membuat project baru. Isi bawaan tiap template diambil dari contoh resmi penerbitnya. Template untuk jurnal lain, misalnya Springer `svjour3`, belum ada.
 
 ### Bisa dibuka di HP?
 
@@ -108,7 +109,7 @@ Tidak. WebTex hanya untuk laptop atau PC.
 
 ### Bagaimana cara membuat backup?
 
-Pilih **Backup project (.zip)** di menu download, atau salin folder `projects`. Untuk memulihkan, ekstrak zip itu ke dalam folder `projects`.
+Pilih **Backup project (.zip)** di menu download, atau salin folder `projects`. Untuk memulihkan, klik **Restore backup** di Home dan pilih file zip itu.
 
 ### Bagaimana cara memperbarui?
 

@@ -1266,6 +1266,7 @@ function toggleProjectMenu(force) {
 }
 
 async function openProject(name) {
+  hideHome();
   clearTimeout(metaTimer);
   clearTimeout(compileTimer);
   if (state.formProject && currentSnapshot() !== state.lastSavedSnapshot) await saveMeta();
@@ -1444,7 +1445,7 @@ let pendingCompile = false;
 let compileSeq = 0;
 
 async function runCompile() {
-  if (!state.project) return;
+  if (!state.project || document.body.classList.contains('at-home')) return;
 
   if (compiling) {
     pendingCompile = true;
@@ -1838,10 +1839,6 @@ els.newProject.addEventListener('click', async () => {
   });
 
   const templateSelect = customSelect(state.templates.map((template) => ({ value: template.id, label: template.label })));
-  const startSelect = customSelect([
-    { value: 'default', label: 'Isian bawaan template' },
-    { value: 'sample', label: 'Contoh paper lengkap' },
-  ]);
 
   const values = await showDialog('Project baru', {
     confirmLabel: 'Buat',
@@ -1853,13 +1850,13 @@ els.newProject.addEventListener('click', async () => {
       };
       templateSelect.addEventListener('change', showHint);
       showHint();
-      body.append(fieldRow('Nama project (huruf/angka/-/_)', nameInput), fieldRow('Template', templateSelect), hint, fieldRow('Isi awal', startSelect));
+      body.append(fieldRow('Nama project (huruf/angka/-/_)', nameInput), fieldRow('Template', templateSelect), hint);
     },
     renderFocus() {
       nameInput.focus();
     },
     read() {
-      return { name: nameInput.value.trim(), template: templateSelect.value, sample: startSelect.value === 'sample' };
+      return { name: nameInput.value.trim(), template: templateSelect.value };
     },
   });
   if (!values || !values.name) return;
@@ -1868,7 +1865,7 @@ els.newProject.addEventListener('click', async () => {
     const result = await api('/api/projects', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name: values.name, template: values.template, sample: values.sample }),
+      body: JSON.stringify({ name: values.name, template: values.template }),
     });
     await loadProjects(values.name);
     await openProject(values.name);
@@ -1876,6 +1873,339 @@ els.newProject.addEventListener('click', async () => {
   } catch (error) {
     setStatus(error.message, 'bad');
   }
+});
+
+const homeEls = {
+  root: $('home'),
+  grid: $('home-grid'),
+  search: $('home-search'),
+  sortHost: $('home-sort-host'),
+  sub: $('home-sub'),
+  restore: $('home-restore'),
+  restoreFile: $('home-restore-file'),
+};
+const homeSort = customSelect([
+  { value: 'recent', label: 'Terbaru' },
+  { value: 'name', label: 'Nama A-Z' },
+]);
+homeEls.sortHost.appendChild(homeSort);
+let homeProjects = [];
+const PROJECT_NAME_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/;
+const relativeTime = new Intl.RelativeTimeFormat('id', { numeric: 'auto' });
+
+function timeAgo(iso) {
+  const seconds = Math.round((Date.parse(iso) - Date.now()) / 1000);
+  for (const [unit, size] of [['year', 31536000], ['month', 2592000], ['day', 86400], ['hour', 3600], ['minute', 60]]) {
+    if (Math.abs(seconds) >= size) return relativeTime.format(Math.round(seconds / size), unit);
+  }
+  return 'baru saja';
+}
+
+const thumbObserver = new IntersectionObserver(
+  (items) => {
+    for (const item of items) {
+      const thumb = item.target;
+      const frame = thumb.querySelector('iframe');
+      if (item.isIntersecting && !frame && thumb.dataset.src) {
+        const created = document.createElement('iframe');
+        created.tabIndex = -1;
+        created.setAttribute('aria-hidden', 'true');
+        created.style.transform = `scale(${thumb.clientWidth / 816})`;
+        created.src = thumb.dataset.src;
+        thumb.appendChild(created);
+      } else if (!item.isIntersecting && frame) {
+        frame.remove();
+      }
+    }
+  },
+  { root: homeEls.root, rootMargin: '240px' },
+);
+
+const HOME_ICONS = {
+  plus: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>',
+  file: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg>',
+  more: '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>',
+};
+
+function closeHomeMenus() {
+  for (const card of homeEls.grid.querySelectorAll('.home-card.menu-open')) {
+    card.classList.remove('menu-open');
+    card.querySelector('.dropdown-menu').hidden = true;
+  }
+}
+
+function makeHomeCard(project) {
+  const card = document.createElement('article');
+  card.className = 'home-card';
+  card.tabIndex = 0;
+  card.dataset.name = project.name;
+
+  const thumb = document.createElement('div');
+  thumb.className = 'home-thumb';
+  if (project.hasPdf) {
+    thumb.dataset.src = `/pdf?project=${encodeURIComponent(project.name)}&v=${Date.parse(project.updatedAt)}#toolbar=0&navpanes=0&scrollbar=0&view=FitH`;
+  } else {
+    thumb.innerHTML = `${HOME_ICONS.file}<span>Belum ada PDF</span>`;
+  }
+
+  const body = document.createElement('div');
+  body.className = 'home-body';
+  const title = document.createElement('h3');
+  title.className = 'home-title';
+  title.textContent = project.title || project.name;
+  title.title = project.title || project.name;
+  const template = state.templates.find((item) => item.id === project.template)?.label;
+  const meta = document.createElement('div');
+  meta.className = 'home-meta';
+  meta.textContent = [project.name, template].filter(Boolean).join(' \u00b7 ');
+  const time = document.createElement('div');
+  time.className = 'home-meta';
+  time.textContent = `Diedit ${timeAgo(project.updatedAt)}`;
+  body.append(title, meta, time);
+
+  const menuButton = document.createElement('button');
+  menuButton.type = 'button';
+  menuButton.className = 'home-menu-btn';
+  menuButton.title = 'Menu project';
+  menuButton.setAttribute('aria-label', `Menu project ${project.name}`);
+  menuButton.innerHTML = HOME_ICONS.more;
+
+  const menu = document.createElement('ul');
+  menu.className = 'dropdown-menu';
+  menu.hidden = true;
+  for (const [action, label] of [['open', 'Buka'], ['rename', 'Ganti nama'], ['duplicate', 'Duplikat'], ['backup', 'Backup (.zip)'], ['delete', 'Hapus']]) {
+    const item = document.createElement('li');
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'project-option';
+    if (action === 'delete') button.classList.add('danger-option');
+    button.dataset.action = action;
+    button.textContent = label;
+    item.appendChild(button);
+    menu.appendChild(item);
+  }
+
+  menuButton.addEventListener('click', () => {
+    const wasOpen = card.classList.contains('menu-open');
+    closeHomeMenus();
+    card.classList.toggle('menu-open', !wasOpen);
+    menu.hidden = wasOpen;
+  });
+  menu.addEventListener('click', (event) => {
+    const action = event.target.closest('[data-action]')?.dataset.action;
+    if (!action) return;
+    closeHomeMenus();
+    runHomeAction(action, project);
+  });
+  card.addEventListener('click', (event) => {
+    if (event.target.closest('.home-menu-btn, .dropdown-menu')) return;
+    enterProject(project.name);
+  });
+  card.addEventListener('keydown', (event) => {
+    if (event.target === card && (event.key === 'Enter' || event.key === ' ')) {
+      event.preventDefault();
+      enterProject(project.name);
+    }
+  });
+
+  card.append(thumb, body, menuButton, menu);
+  return card;
+}
+
+function renderHomeGrid() {
+  thumbObserver.disconnect();
+  homeEls.grid.innerHTML = '';
+
+  const create = document.createElement('article');
+  create.className = 'home-card home-new';
+  create.tabIndex = 0;
+  create.innerHTML = `${HOME_ICONS.plus}<span>Project baru</span>`;
+  const startCreate = () => els.newProject.click();
+  create.addEventListener('click', startCreate);
+  create.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      startCreate();
+    }
+  });
+  homeEls.grid.appendChild(create);
+
+  const query = homeEls.search.value.trim().toLowerCase();
+  const shown = homeProjects
+    .filter((project) => !query || `${project.name} ${project.title}`.toLowerCase().includes(query))
+    .sort((a, b) => (homeSort.value === 'name' ? a.name.localeCompare(b.name) : b.updatedAt.localeCompare(a.updatedAt)));
+  for (const project of shown) homeEls.grid.appendChild(makeHomeCard(project));
+  if (query && !shown.length) {
+    const none = document.createElement('p');
+    none.className = 'empty home-empty';
+    none.textContent = 'Tidak ada project yang cocok.';
+    homeEls.grid.appendChild(none);
+  }
+  for (const thumb of homeEls.grid.querySelectorAll('.home-thumb')) thumbObserver.observe(thumb);
+
+  homeEls.sub.textContent = `${homeProjects.length} project`;
+}
+
+async function renderHome() {
+  try {
+    const { projects } = await api('/api/projects');
+    homeProjects = projects;
+    renderHomeGrid();
+  } catch (error) {
+    setStatus(error.message, 'bad');
+  }
+}
+
+async function showHome() {
+  clearTimeout(metaTimer);
+  clearTimeout(compileTimer);
+  if (state.formProject && currentSnapshot() !== state.lastSavedSnapshot) await saveMeta();
+  toggleProjectMenu(false);
+  document.body.classList.add('at-home');
+  homeEls.root.hidden = false;
+  document.title = 'WebTex - Home';
+  await renderHome();
+}
+
+function hideHome() {
+  if (homeEls.root.hidden) return;
+  document.body.classList.remove('at-home');
+  homeEls.root.hidden = true;
+  thumbObserver.disconnect();
+  homeEls.grid.innerHTML = '';
+  setProjectLabel(state.project);
+}
+
+async function enterProject(name) {
+  try {
+    if (name === state.project && state.formProject === name) {
+      hideHome();
+      return;
+    }
+    await openProject(name);
+  } catch (error) {
+    setStatus(error.message, 'bad');
+  }
+}
+
+async function renameProjectFlow(project) {
+  const input = Object.assign(document.createElement('input'), { type: 'text', value: project.name });
+  const values = await showDialog('Ganti nama project', {
+    confirmLabel: 'Simpan',
+    render(body) {
+      body.append(fieldRow('Nama baru (huruf/angka/-/_)', input));
+    },
+    renderFocus() {
+      input.focus();
+      input.select();
+    },
+    read() {
+      return { name: input.value.trim() };
+    },
+  });
+  if (!values?.name || values.name === project.name) return;
+  if (!PROJECT_NAME_PATTERN.test(values.name)) {
+    setStatus('Nama hanya boleh huruf, angka, titik, - dan _ (maksimal 64 karakter).', 'bad');
+    return;
+  }
+  try {
+    await api(`/api/projects/${encodeURIComponent(project.name)}/rename`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ to: values.name }),
+    });
+    if (state.project === project.name) {
+      state.project = values.name;
+      state.formProject = '';
+    }
+    if (localStorage.getItem('webtex.project') === project.name) localStorage.setItem('webtex.project', values.name);
+    await loadProjects();
+    await renderHome();
+    setStatusSticky(`Nama project diganti jadi "${values.name}"`, 'ok');
+  } catch (error) {
+    setStatus(error.message, 'bad');
+  }
+}
+
+async function deleteProjectFromHome(project) {
+  const confirmed = await showDialog(`Hapus project "${project.name}"?`, {
+    confirmLabel: 'Hapus',
+    confirmClass: 'danger',
+    render(body) {
+      const warn = document.createElement('p');
+      warn.className = 'hint';
+      warn.textContent = 'Seluruh file project (main.tex, gambar, hasil compile) akan dihapus permanen. Tindakan ini tidak bisa dibatalkan.';
+      body.appendChild(warn);
+    },
+    read() {
+      return { confirmed: true };
+    },
+  });
+  if (!confirmed) return;
+  try {
+    await api(`/api/projects/${encodeURIComponent(project.name)}`, { method: 'DELETE' });
+    if (state.project === project.name) {
+      state.formProject = '';
+      state.project = '';
+    }
+    await loadProjects();
+    if (!state.project) {
+      hideHome();
+      return;
+    }
+    await renderHome();
+    setStatusSticky(`Project "${project.name}" dihapus`, 'ok');
+  } catch (error) {
+    setStatus(error.message, 'bad');
+  }
+}
+
+async function runHomeAction(action, project) {
+  const name = encodeURIComponent(project.name);
+  try {
+    if (action === 'open') await enterProject(project.name);
+    else if (action === 'rename') await renameProjectFlow(project);
+    else if (action === 'delete') await deleteProjectFromHome(project);
+    else if (action === 'backup') await downloadFile(`/api/backup?project=${name}`, `${project.name}-backup.zip`);
+    else if (action === 'duplicate') {
+      const result = await api(`/api/projects/${name}/duplicate`, { method: 'POST' });
+      await loadProjects();
+      await renderHome();
+      setStatusSticky(`Duplikat dibuat: "${result.project}"`, 'ok');
+    }
+  } catch (error) {
+    setStatus(error.message, 'bad');
+  }
+}
+
+$('home-button').addEventListener('click', () => {
+  if (homeEls.root.hidden) showHome();
+});
+homeEls.search.addEventListener('input', renderHomeGrid);
+homeSort.addEventListener('change', renderHomeGrid);
+homeEls.restore.addEventListener('click', () => homeEls.restoreFile.click());
+homeEls.restoreFile.addEventListener('change', async () => {
+  const file = homeEls.restoreFile.files?.[0];
+  homeEls.restoreFile.value = '';
+  if (!file) return;
+  try {
+    const form = new FormData();
+    form.append('file', file);
+    const res = await fetch('/api/restore', { method: 'POST', body: form });
+    const body = await res.json().catch(() => ({ ok: false, error: `HTTP ${res.status}` }));
+    if (!res.ok || body.ok === false) throw new Error(body.error ?? `HTTP ${res.status}`);
+    await loadProjects();
+    await renderHome();
+    setStatusSticky(`Backup dipulihkan sebagai "${body.project}"`, 'ok');
+  } catch (error) {
+    setStatus(error.message, 'bad');
+  }
+});
+document.addEventListener('click', (event) => {
+  if (!event.target.closest('.home-menu-btn, .home-card .dropdown-menu')) closeHomeMenus();
+});
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape') closeHomeMenus();
 });
 
 function showBootLoading() {
@@ -1961,11 +2291,9 @@ matchMedia('(hover: none) and (pointer: coarse)').addEventListener('change', app
       hideBootLoading();
       return;
     }
-    await loadMeta();
-    setBootStatus('Menyiapkan preview…');
-    await syncPreviewWithServer();
+    setBootStatus('Menyiapkan Home\u2026');
+    await showHome();
     hideBootLoading();
-    runCompile();
   } catch (error) {
     hideBootLoading();
     setStatus(error.message, 'bad');

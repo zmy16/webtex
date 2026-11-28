@@ -25,7 +25,7 @@
 <div class="app">
   <header class="topbar">
     <div class="topbar-left">
-      <img class="logo" src="favicon.svg?v=2" width="28" height="28" alt="WebTex">
+      <button type="button" id="home-button" class="logo-button" title="Home" aria-label="Home"><img class="logo" src="favicon.svg?v=2" width="28" height="28" alt="WebTex"></button>
 
       <div class="project-wrap" style="position:relative;">
         <button type="button" id="project-select" class="dropdown-toggle project-chip" aria-haspopup="listbox" title="Pilih project">
@@ -65,6 +65,24 @@
   <div id="system-banner" class="system-banner" role="alert" hidden></div>
 
   <div class="workspace">
+    <section id="home" class="home" hidden>
+      <div class="home-inner">
+        <div class="home-head">
+          <div>
+            <h1>Project</h1>
+            <p id="home-sub" class="home-sub"></p>
+          </div>
+          <div class="home-tools">
+            <input id="home-search" type="text" placeholder="Cari project..." aria-label="Cari project" autocomplete="off">
+            <div id="home-sort-host"></div>
+            <button type="button" id="home-restore" class="fig-btn">Restore backup</button>
+            <input type="file" id="home-restore-file" accept=".zip" hidden>
+          </div>
+        </div>
+        <div id="home-grid" class="home-grid"></div>
+      </div>
+    </section>
+
     <section id="welcome" class="welcome" hidden>
       <div class="welcome-card">
         <img src="favicon.svg?v=2" width="72" height="72" alt="">
