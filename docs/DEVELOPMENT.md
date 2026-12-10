@@ -210,5 +210,5 @@ Semua path divalidasi terhadap direktori project (`lib/paths.mjs`); permintaan
 
 - Kolaborasi real-time (butuh CRDT/Yjs — bukan kebutuhan single-user)
 - Riwayat versi di UI (pakai `git` di folder project)
-- SyncTeX jump-to-line (mudah ditambah: `-synctex=1` sudah aktif di compile)
+- SyncTeX jump-to-line (mudah ditambah: aktifkan `-synctex=1` di compile)
 - Gambar PDF/EPS di export Word (hanya PNG/JPG/GIF yang disematkan)

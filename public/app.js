@@ -63,9 +63,6 @@ const api = async (url, options) => {
   return body;
 };
 
-let statusLockUntil = 0;
-const statusLocked = () => Date.now() < statusLockUntil;
-
 let statusToast = null;
 let statusHideTimer = null;
 
@@ -88,11 +85,6 @@ const setStatus = (text, kind = '') => {
   statusHideTimer = setTimeout(() => {
     statusToast?.classList.remove('show');
   }, delay);
-};
-
-const setStatusSticky = (text, kind = '', ms = 4000) => {
-  statusLockUntil = Date.now() + ms;
-  setStatus(text, kind);
 };
 
 function setFormEnabled(enabled) {
@@ -198,17 +190,7 @@ function makeAuthorCard(author, index) {
       return;
     }
     const name = card.querySelector('[data-key="name"]')?.value || `Penulis ${[...els.authorsHost.querySelectorAll('.card')].indexOf(card) + 1}`;
-    const confirmed = await showDialog(`Hapus "${name}"?`, {
-      confirmLabel: 'Hapus',
-      confirmClass: 'danger',
-      render(body) {
-        const warn = document.createElement('p');
-        warn.className = 'hint';
-        warn.textContent = 'Penulis ini akan dihapus dari artikel. Perubahan tidak bisa dikembalikan.';
-        body.appendChild(warn);
-      },
-      read() { return { confirmed: true }; },
-    });
+    const confirmed = await confirmDanger(`Hapus "${name}"?`, 'Penulis ini akan dihapus dari artikel. Perubahan tidak bisa dikembalikan.');
     if (!confirmed) return;
     card.remove();
     renumberAuthors();
@@ -302,17 +284,10 @@ function makeReferenceCard(reference) {
   remove.textContent = 'Hapus';
   remove.title = 'Hapus referensi ini';
   remove.addEventListener('click', async () => {
-    const confirmed = await showDialog(`Hapus referensi ${card.querySelector('.card-title').textContent}?`, {
-      confirmLabel: 'Hapus',
-      confirmClass: 'danger',
-      render(body) {
-        const warn = document.createElement('p');
-        warn.className = 'hint';
-        warn.textContent = 'Referensi ini akan dihapus. Sitasi yang memakainya akan tampil sebagai [?].';
-        body.appendChild(warn);
-      },
-      read() { return { confirmed: true }; },
-    });
+    const confirmed = await confirmDanger(
+      `Hapus referensi ${card.querySelector('.card-title').textContent}?`,
+      'Referensi ini akan dihapus. Sitasi yang memakainya akan tampil sebagai [?].',
+    );
     if (!confirmed) return;
     card.remove();
     syncReferences();
@@ -559,6 +534,25 @@ function showDialog(title, bodyBuilder) {
     document.body.appendChild(overlay);
     bodyBuilder.renderFocus?.();
     if (bodyBuilder.confirmClass === 'danger') cancel.focus();
+  });
+}
+
+const PROJECT_DELETE_WARNING =
+  'Seluruh file project (main.tex, gambar, hasil compile) akan dihapus permanen. Tindakan ini tidak bisa dibatalkan.';
+
+function confirmDanger(title, message) {
+  return showDialog(title, {
+    confirmLabel: 'Hapus',
+    confirmClass: 'danger',
+    render(body) {
+      const warn = document.createElement('p');
+      warn.className = 'hint';
+      warn.textContent = message;
+      body.appendChild(warn);
+    },
+    read() {
+      return { confirmed: true };
+    },
   });
 }
 
@@ -820,10 +814,7 @@ async function uploadImage(file) {
   const form = new FormData();
   form.append('project', state.project);
   form.append('file', file);
-  const res = await fetch('/api/upload', { method: 'POST', body: form });
-  const body = await res.json().catch(() => ({ ok: false, error: `HTTP ${res.status}` }));
-  if (!res.ok || body.ok === false) throw new Error(body.error ?? `HTTP ${res.status}`);
-  return body;
+  return api('/api/upload', { method: 'POST', body: form });
 }
 
 function enableImageDrop(textarea, container) {
@@ -942,14 +933,6 @@ function renderSections(sections) {
 
 state.activeStage = 'meta';
 state.formProject = '';
-
-function stageTitle(stage) {
-  if (stage === 'meta') return 'Info Artikel';
-  if (stage === 'authors') return 'Penulis';
-  if (stage === 'refs') return 'Referensi';
-  const cards = [...els.sectionsHost.querySelectorAll('.card')];
-  return cards[stage]?.querySelector('[data-key="title"]')?.value || `Bab ${stage + 1}`;
-}
 
 function renderOutline() {
   const outline = els.outline;
@@ -1287,7 +1270,7 @@ async function syncPreviewWithServer() {
     const status = await api(`/api/pdf-status?project=${encodeURIComponent(state.project)}`);
     if (status.exists) {
       state.pages = status.pages ?? state.pages;
-      await refreshPreview();
+      await refreshPreview(status.pdfStamp);
       showPreviewError(null);
       return;
     }
@@ -1324,6 +1307,7 @@ function pdfUrl(zoom) {
 }
 
 let shownZoom = null;
+let shownPdf = null;
 let zoomTimer = null;
 let pendingFrame = null;
 
@@ -1379,8 +1363,14 @@ function setZoom(next, anchor) {
   scheduleZoomReload();
 }
 
-function refreshPreview() {
+const pdfKey = (stamp) => `${state.project}|${stamp}`;
+const isShowing = (stamp) =>
+  Boolean(stamp) && shownPdf === pdfKey(stamp) && Boolean(els.preview.getAttribute('src')) && shownZoom === Math.round(currentZoom());
+
+function refreshPreview(stamp) {
   if (!state.project) return;
+  if (stamp) shownPdf = pdfKey(stamp);
+  if (!els.preview.getAttribute('src')) layoutPreview();
   const zoom = Math.round(currentZoom());
   const url = pdfUrl(zoom);
   return new Promise((resolve) => {
@@ -1475,9 +1465,9 @@ async function runCompile() {
       showPreviewError(null);
       showPreviewEmpty(null);
       setBusy(true, 'Memuat PDF…');
-      await refreshPreview();
+      if (!isShowing(result.pdfStamp)) await refreshPreview(result.pdfStamp);
       state.compiledSnapshot = snapshot;
-      if (result.missingCitations?.length) setStatusSticky(`Sitasi tanpa referensi: ${result.missingCitations.join(', ')}. Cek menu Referensi.`, 'bad', 8000);
+      if (result.missingCitations?.length) setStatus(`Sitasi tanpa referensi: ${result.missingCitations.join(', ')}. Cek menu Referensi.`, 'bad');
     } else {
       showPreviewError(result.error ?? 'Compile gagal, lihat log.');
     }
@@ -1540,20 +1530,7 @@ document.addEventListener('keydown', (event) => {
 els.deleteProject.addEventListener('click', async () => {
   if (!state.project) return;
   const name = state.project;
-  const confirmed = await showDialog(`Hapus project "${name}"?`, {
-    confirmLabel: 'Hapus',
-    confirmClass: 'danger',
-    render(body) {
-      const warn = document.createElement('p');
-      warn.className = 'hint';
-      warn.textContent =
-        'Seluruh file project (main.tex, gambar, hasil compile) akan dihapus permanen. Tindakan ini tidak bisa dibatalkan.';
-      body.appendChild(warn);
-    },
-    read() {
-      return { confirmed: true };
-    },
-  });
+  const confirmed = await confirmDanger(`Hapus project "${name}"?`, PROJECT_DELETE_WARNING);
   if (!confirmed) return;
   try {
     await api(`/api/projects/${encodeURIComponent(name)}`, { method: 'DELETE' });
@@ -1562,13 +1539,13 @@ els.deleteProject.addEventListener('click', async () => {
     await loadProjects();
     if (state.project) {
       await openProject(state.project);
-      setStatusSticky(`project "${name}" dihapus`, 'ok');
+      setStatus(`project "${name}" dihapus`, 'ok');
     } else {
       els.metaForm.innerHTML = '';
       els.authorsHost.innerHTML = '';
       els.sectionsHost.innerHTML = '';
       els.preview.removeAttribute('src');
-      setStatusSticky(`project "${name}" dihapus · belum ada project lain`, 'ok');
+      setStatus(`project "${name}" dihapus · belum ada project lain`, 'ok');
     }
   } catch (error) {
     setStatus(error.message, 'bad');
@@ -1800,19 +1777,7 @@ els.deleteSection?.addEventListener('click', async () => {
   const target = cards[state.activeStage];
   if (!target) return;
   const title = target.querySelector('[data-key="title"]')?.value?.trim() || `Bab ${state.activeStage + 1}`;
-  const confirmed = await showDialog(`Hapus "${title}"?`, {
-    confirmLabel: 'Hapus',
-    confirmClass: 'danger',
-    render(body) {
-      const warn = document.createElement('p');
-      warn.className = 'hint';
-      warn.textContent = 'Bab ini akan dihapus dari artikel. Isi yang sudah ditulis tidak bisa dikembalikan.';
-      body.appendChild(warn);
-    },
-    read() {
-      return { confirmed: true };
-    },
-  });
+  const confirmed = await confirmDanger(`Hapus "${title}"?`, 'Bab ini akan dihapus dari artikel. Isi yang sudah ditulis tidak bisa dikembalikan.');
   if (!confirmed) return;
   target.remove();
   const count = els.sectionsHost.querySelectorAll('.card').length;
@@ -2121,26 +2086,14 @@ async function renameProjectFlow(project) {
     if (localStorage.getItem('webtex.project') === project.name) localStorage.setItem('webtex.project', values.name);
     await loadProjects();
     await renderHome();
-    setStatusSticky(`Nama project diganti jadi "${values.name}"`, 'ok');
+    setStatus(`Nama project diganti jadi "${values.name}"`, 'ok');
   } catch (error) {
     setStatus(error.message, 'bad');
   }
 }
 
 async function deleteProjectFromHome(project) {
-  const confirmed = await showDialog(`Hapus project "${project.name}"?`, {
-    confirmLabel: 'Hapus',
-    confirmClass: 'danger',
-    render(body) {
-      const warn = document.createElement('p');
-      warn.className = 'hint';
-      warn.textContent = 'Seluruh file project (main.tex, gambar, hasil compile) akan dihapus permanen. Tindakan ini tidak bisa dibatalkan.';
-      body.appendChild(warn);
-    },
-    read() {
-      return { confirmed: true };
-    },
-  });
+  const confirmed = await confirmDanger(`Hapus project "${project.name}"?`, PROJECT_DELETE_WARNING);
   if (!confirmed) return;
   try {
     await api(`/api/projects/${encodeURIComponent(project.name)}`, { method: 'DELETE' });
@@ -2154,7 +2107,7 @@ async function deleteProjectFromHome(project) {
       return;
     }
     await renderHome();
-    setStatusSticky(`Project "${project.name}" dihapus`, 'ok');
+    setStatus(`Project "${project.name}" dihapus`, 'ok');
   } catch (error) {
     setStatus(error.message, 'bad');
   }
@@ -2171,7 +2124,7 @@ async function runHomeAction(action, project) {
       const result = await api(`/api/projects/${name}/duplicate`, { method: 'POST' });
       await loadProjects();
       await renderHome();
-      setStatusSticky(`Duplikat dibuat: "${result.project}"`, 'ok');
+      setStatus(`Duplikat dibuat: "${result.project}"`, 'ok');
     }
   } catch (error) {
     setStatus(error.message, 'bad');
@@ -2191,12 +2144,10 @@ homeEls.restoreFile.addEventListener('change', async () => {
   try {
     const form = new FormData();
     form.append('file', file);
-    const res = await fetch('/api/restore', { method: 'POST', body: form });
-    const body = await res.json().catch(() => ({ ok: false, error: `HTTP ${res.status}` }));
-    if (!res.ok || body.ok === false) throw new Error(body.error ?? `HTTP ${res.status}`);
+    const body = await api('/api/restore', { method: 'POST', body: form });
     await loadProjects();
     await renderHome();
-    setStatusSticky(`Backup dipulihkan sebagai "${body.project}"`, 'ok');
+    setStatus(`Backup dipulihkan sebagai "${body.project}"`, 'ok');
   } catch (error) {
     setStatus(error.message, 'bad');
   }

@@ -4,7 +4,7 @@ import { createReadStream, existsSync } from 'node:fs';
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { checkToolchain, compileProject, countPages, explainLatexError, firstErrorLine, undefinedCitations } from './lib/compile.mjs';
+import { checkToolchain, compileProject, countPages, explainLatexError, firstErrorLine, pdfStamp, undefinedCitations } from './lib/compile.mjs';
 import { AUTHOR_FIELDS, META_FIELDS } from './lib/metadata.mjs';
 import { buildDocx } from './lib/docx.mjs';
 import { Store } from './lib/projects.mjs';
@@ -187,7 +187,7 @@ app.post('/api/compile', async (req, res) => {
                 ? `Compile melebihi ${Math.round(result.durationMs / 1000)}s dan dihentikan.`
                 : explainLatexError(firstErrorLine(result.logTail)) ?? 'Compile gagal, lihat log.',
         log: result.log.slice(-20000),
-        pdfVersion: result.ok ? Date.now() : null,
+        pdfStamp: result.ok ? await pdfStamp(dir) : null,
         pages: result.ok ? await countPages(dir) : null,
         missingCitations: result.ok ? await undefinedCitations(dir) : [],
       };
@@ -204,7 +204,7 @@ app.get('/api/pdf-status', async (req, res) => {
     const dir = store.projectDir(String(req.query.project ?? ''));
     const pdf = path.join(dir, 'out', 'main.pdf');
     const exists = existsSync(pdf);
-    res.json({ ok: true, exists, pages: exists ? await countPages(dir) : null });
+    res.json({ ok: true, exists, pages: exists ? await countPages(dir) : null, pdfStamp: await pdfStamp(dir) });
   } catch {
     res.json({ ok: true, exists: false });
   }
