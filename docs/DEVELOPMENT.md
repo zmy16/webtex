@@ -162,12 +162,18 @@ webtex/
 ├── lib/metadata.mjs    # formulir → meta.json → meta.tex (escape LaTeX)
 ├── lib/projects.mjs    # daftar project/file, createProject dari template, meta
 ├── lib/templates.mjs   # template: ieee-conference, ieee-journal, elsevier, springer, acm, mdpi, taylor-francis
+├── lib/template-defaults.mjs  # isi bawaan dari contoh resmi penerbit
 ├── lib/docx*.mjs       # export Word (.docx), latex-math.mjs untuk rumus
+├── lib/sanitize.mjs    # escape karakter LaTeX dari isi bab
+├── lib/zip.mjs         # zip untuk Backup dan npm run paket; unzip.mjs untuk restore
 ├── lib/paths.mjs       # proteksi path traversal
-├── public/             # CodeMirror 6 (dari CDN) + preview PDF
+├── lib/assets/         # mdpi.cls, interact.cls, gambar contoh
+├── public/             # HTML/CSS/JS vanilla, tanpa bundler: Home, formulir, Preview PDF
+├── scripts/            # smoke-test.mjs, buat-paket.mjs
 └── projects/
     └── <nama>/
         ├── main.tex    # file .tex biasa — bisa dibuka di editor apa pun
+        ├── meta.json   # isi formulir; meta.tex, sections.tex, bib.tex dibuat dari sini
         └── out/main.pdf
 ```
 
@@ -191,6 +197,10 @@ kamu bisa `git init`, sync Dropbox, atau buka dengan VS Code kapan saja.
 | GET | `/pdf?project=` | ambil PDF hasil compile (`&download=1` untuk download) |
 | GET | `/api/docx?project=` | download Word (.docx) dari formulir, tanpa perlu compile |
 | POST | `/api/upload` | unggah gambar ke `images/` project |
+| GET | `/api/pdf-status?project=` | ada PDF atau tidak, jumlah halaman, `pdfStamp` |
+| GET | `/api/backup?project=` | download Backup project (.zip, tanpa folder `out`) |
+| GET | `/api/asset?project=&path=` | ambil file di folder project (Preview gambar yang baru di-upload) |
+| GET | `/api/health` | cek latexmk/pdflatex dan IEEEtran |
 
 Semua path divalidasi terhadap direktori project (`lib/paths.mjs`); permintaan
 `../` dan path absolut ditolak.
