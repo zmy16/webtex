@@ -1,6 +1,8 @@
 import { spawn } from 'node:child_process';
+import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { unzip } from '../lib/unzip.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const port = process.env.SMOKE_PORT ?? '3055';
@@ -16,6 +18,7 @@ const check = (name, condition, detail = '') => {
 };
 const json = (url, options) => fetch(base + url, options).then((response) => response.json());
 const post = (url, body) => json(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+const put = (url, body) => json(url, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
 
 async function waitForServer() {
   for (let i = 0; i < 60; i += 1) {
@@ -46,6 +49,20 @@ try {
 
   const docx = Buffer.from(await (await fetch(`${base}/api/docx?project=${project}`)).arrayBuffer());
   check('file Word valid', docx.subarray(0, 2).toString() === 'PK' && docx.length > 5000, `${docx.length} byte`);
+
+  const { meta } = await json(`/api/meta?project=${project}`);
+  meta.sections.push({ title: 'Author Contributions', body: 'A.L.: Conceptualization & Writing.\n\nB.K.: Validation 100% & Review.', unnumbered: true });
+  const saved = await put('/api/meta', { project, meta });
+  check('simpan bab tanpa nomor', saved.ok === true && saved.meta.sections.at(-1)?.unnumbered === true);
+  const customCompiled = await post('/api/compile', { project, main: 'main.tex' });
+  check('compile bab tanpa nomor', customCompiled.ok === true, customCompiled.error ?? `${customCompiled.pages} halaman`);
+  const sectionsTex = await readFile(path.join(root, 'projects', project, 'sections.tex'), 'utf8');
+  check('sections.tex memuat section* Author Contributions', sectionsTex.includes('\\section*{Author Contributions}'));
+  const customDocx = Buffer.from(await (await fetch(`${base}/api/docx?project=${project}`)).arrayBuffer());
+  const docXml = unzip(customDocx).find((entry) => entry.name === 'word/document.xml')?.data.toString('utf8') ?? '';
+  const contribPos = docXml.indexOf('>Author Contributions<');
+  const refPos = docXml.indexOf('>References<');
+  check('Word memuat Author Contributions tanpa nomor sebelum References', contribPos > 0 && refPos > contribPos);
 
   const { templates } = await json('/api/templates');
   for (const template of templates) {

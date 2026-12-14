@@ -411,7 +411,49 @@ const TOOLBAR_ICONS = {
   symbol: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>'
 };
 
-function makeInsertToolbar(textarea, container) {
+function placeSymbolPanel(panel, trigger) {
+  panel.classList.remove('above');
+  panel.style.maxHeight = '';
+  const rect = trigger.getBoundingClientRect();
+  const spaceBelow = window.innerHeight - rect.bottom - 12;
+  const spaceAbove = rect.top - 12;
+  if (spaceBelow >= 300 || spaceBelow >= spaceAbove) {
+    panel.style.maxHeight = `${Math.max(180, Math.min(360, spaceBelow))}px`;
+  } else {
+    panel.classList.add('above');
+    panel.style.maxHeight = `${Math.max(180, Math.min(360, spaceAbove))}px`;
+  }
+}
+
+function fillSymbolPanel(panel, textarea) {
+  const frag = document.createDocumentFragment();
+  for (const group of SYMBOL_GROUPS) {
+    const title = document.createElement('div');
+    title.className = 'symbol-group-title';
+    title.textContent = group.label;
+    frag.appendChild(title);
+
+    const isList = group.layout === 'list';
+    const grid = document.createElement('div');
+    grid.className = isList ? 'symbol-list' : 'symbol-grid';
+    for (const [display, latex] of group.items) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = isList ? 'symbol symbol-text' : 'symbol';
+      b.textContent = display;
+      b.title = latex.replace(/\\n/g, ' ⏎ ');
+      b.addEventListener('click', () => {
+        insertAtCursor(textarea, latex);
+        panel.hidden = true;
+      });
+      grid.appendChild(b);
+    }
+    frag.appendChild(grid);
+  }
+  panel.appendChild(frag);
+}
+
+function makeInsertToolbar(textarea) {
   const bar = document.createElement('div');
   bar.className = 'toolbar';
 
@@ -432,55 +474,15 @@ function makeInsertToolbar(textarea, container) {
   bar.appendChild(button(TOOLBAR_ICONS.cite, 'Sitasi', 'Sisipkan sitasi', () => openCiteDialog(textarea)));
   const symbolWrap = document.createElement('div');
   symbolWrap.className = 'symbol-wrap';
-  const symbolToggle = button(TOOLBAR_ICONS.symbol, 'Simbol ▾', 'Sisipkan simbol & format', () => {
-    const willOpen = panel.hidden;
-    panel.hidden = !willOpen;
-    if (willOpen) placePanel();
-  });
   const panel = document.createElement('div');
   panel.className = 'symbol-panel';
   panel.hidden = true;
-
-  const placePanel = () => {
-    panel.classList.remove('above');
-    panel.style.maxHeight = '';
-    const rect = symbolToggle.getBoundingClientRect();
-    const spaceBelow = window.innerHeight - rect.bottom - 12;
-    const spaceAbove = rect.top - 12;
-    if (spaceBelow >= 300 || spaceBelow >= spaceAbove) {
-      panel.style.maxHeight = `${Math.max(180, Math.min(360, spaceBelow))}px`;
-    } else {
-      panel.classList.add('above');
-      panel.style.maxHeight = `${Math.max(180, Math.min(360, spaceAbove))}px`;
-    }
-  };
-  window.addEventListener('resize', () => {
-    if (!panel.hidden) placePanel();
+  const symbolToggle = button(TOOLBAR_ICONS.symbol, 'Simbol ▾', 'Sisipkan simbol & format', () => {
+    const willOpen = panel.hidden;
+    if (willOpen && !panel.childElementCount) fillSymbolPanel(panel, textarea);
+    panel.hidden = !willOpen;
+    if (willOpen) placeSymbolPanel(panel, symbolToggle);
   });
-
-  for (const group of SYMBOL_GROUPS) {
-    const title = document.createElement('div');
-    title.className = 'symbol-group-title';
-    title.textContent = group.label;
-    panel.appendChild(title);
-
-    const isList = group.layout === 'list';
-    const grid = document.createElement('div');
-    grid.className = isList ? 'symbol-list' : 'symbol-grid';
-    for (const [display, latex] of group.items) {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = isList ? 'symbol symbol-text' : 'symbol';
-      b.textContent = display;
-      b.title = latex.replace(/\\n/g, ' ⏎ ');
-      b.addEventListener('click', () => {
-        insertAtCursor(textarea, latex);
-        panel.hidden = true;
-      });
-      grid.appendChild(b);
-    }
-    panel.appendChild(grid);
-  }
 
   symbolWrap.append(symbolToggle, panel);
   bar.appendChild(symbolWrap);
@@ -868,16 +870,15 @@ function readSections() {
       title: card.querySelector('[data-key="title"]')?.value ?? '',
       body: card.querySelector('[data-key="body"]')?.value ?? '',
     };
-    if (card.dataset.unnumbered === '1') section.unnumbered = true;
+    if (card.querySelector('[data-key="unnumbered"]')?.checked) section.unnumbered = true;
     return section;
   });
 }
 
-function makeSectionCard(section, index) {
+function makeSectionCard(section) {
   const card = document.createElement('div');
   card.className = 'card';
   card.dataset.kind = 'section';
-  if (section?.unnumbered) card.dataset.unnumbered = '1';
 
   const titleWrap = document.createElement('div');
   titleWrap.className = 'field';
@@ -889,10 +890,32 @@ function makeSectionCard(section, index) {
   titleInput.placeholder = 'mis. Metode yang Diusulkan';
   titleInput.value = section?.title ?? '';
   titleInput.addEventListener('input', () => {
-    renderOutline();
+    const index = [...els.sectionsHost.querySelectorAll('.card')].indexOf(card);
+    const item = els.outline?.querySelector(`.outline-section[data-stage="${index}"]`);
+    const label = titleInput.value || `Bab ${index + 1}`;
+    if (item) {
+      item.querySelector('.outline-text').textContent = label;
+      item.title = `${label} (tarik atau pakai tombol untuk mengubah urutan)`;
+    }
     scheduleMetaSave();
   });
-  titleWrap.append(titleLabel, titleInput);
+  const unnumberedWrap = document.createElement('label');
+  unnumberedWrap.className = 'section-toggle';
+  const unnumberedInput = document.createElement('input');
+  unnumberedInput.type = 'checkbox';
+  unnumberedInput.dataset.key = 'unnumbered';
+  unnumberedInput.checked = Boolean(section?.unnumbered);
+  unnumberedInput.addEventListener('change', () => {
+    applyStage(state.activeStage);
+    scheduleMetaSave();
+  });
+  const unnumberedText = document.createElement('span');
+  unnumberedText.textContent = 'Tanpa nomor bab';
+  unnumberedWrap.append(unnumberedInput, unnumberedText);
+  const unnumberedHint = document.createElement('span');
+  unnumberedHint.className = 'hint';
+  unnumberedHint.textContent = 'Aktifkan untuk bagian seperti Acknowledgment, Author Contributions, Funding, atau Lampiran.';
+  titleWrap.append(titleLabel, titleInput, unnumberedWrap, unnumberedHint);
 
   const bodyWrap = document.createElement('div');
   bodyWrap.className = 'field';
@@ -906,7 +929,7 @@ function makeSectionCard(section, index) {
   const bodyHint = document.createElement('span');
   bodyHint.className = 'hint';
   bodyHint.textContent = 'Baris kosong memisahkan paragraf. Rumus: $x^2$, atau \\begin{equation}...\\end{equation}';
-  const tb = makeInsertToolbar(bodyInput, bodyWrap);
+  const tb = makeInsertToolbar(bodyInput);
   bodyWrap.append(bodyLabel, tb, bodyInput, bodyHint);
 
   enableImageDrop(bodyInput, bodyWrap);
@@ -922,35 +945,40 @@ function renderSections(sections) {
     empty.className = 'empty';
     empty.textContent = 'Belum ada bab. Klik "+ Tambah bab" di outline.';
     els.sectionsHost.appendChild(empty);
-    renderOutline();
     applyStage(['meta', 'authors', 'refs'].includes(state.activeStage) ? state.activeStage : 'meta');
     return;
   }
-  sections.forEach((section, index) => els.sectionsHost.appendChild(makeSectionCard(section, index)));
-  renderOutline();
+  const frag = document.createDocumentFragment();
+  for (const section of sections) frag.appendChild(makeSectionCard(section));
+  els.sectionsHost.appendChild(frag);
   applyStage(state.activeStage ?? 'meta');
 }
 
 state.activeStage = 'meta';
 state.formProject = '';
 
+const OUTLINE_ICONS = {
+  info: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/></svg>',
+  users: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+  doc: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>',
+  plus: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>',
+  up: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5M5 12l7-7 7 7"/></svg>',
+  down: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>',
+};
+
 function renderOutline() {
   const outline = els.outline;
   if (!outline) return;
-  outline.innerHTML = '';
+  const frag = document.createDocumentFragment();
 
   const mkLabel = (text) => {
     const label = document.createElement('div');
     label.className = 'outline-label';
     label.textContent = text;
-    outline.appendChild(label);
+    frag.appendChild(label);
   };
 
-  const ICON_INFO = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/></svg>';
-  const ICON_USERS = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>';
-  const ICON_DOC = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>';
-  const ICON_PLUS = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>';
-  const mkItem = (label, stage, { numbered = false, index = 0, icon = '' } = {}) => {
+  const mkItem = (label, stage, { isSection = false, num = 0, index = 0, icon = '' } = {}) => {
     const item = document.createElement('button');
     item.type = 'button';
     item.className = 'outline-item';
@@ -962,24 +990,20 @@ function renderOutline() {
       ic.setAttribute('aria-hidden', 'true');
       item.appendChild(ic);
     }
-    if (numbered) {
-      item.classList.add('outline-section');
-      const num = document.createElement('span');
-      num.className = 'outline-num';
-      num.textContent = (index + 1) + '.';
-      const text = document.createElement('span');
-      text.className = 'outline-text';
-      text.textContent = label;
-      item.append(num, text);
-    } else {
-      const text = document.createElement('span');
-      text.className = 'outline-text';
-      text.textContent = label;
-      item.appendChild(text);
+    if (isSection) item.classList.add('outline-section');
+    if (num) {
+      const numEl = document.createElement('span');
+      numEl.className = 'outline-num';
+      numEl.textContent = `${num}.`;
+      item.appendChild(numEl);
     }
-    item.title = label + ' (tarik atau pakai tombol untuk mengubah urutan)';
+    const text = document.createElement('span');
+    text.className = 'outline-text';
+    text.textContent = label;
+    item.appendChild(text);
+    item.title = isSection ? `${label} (tarik atau pakai tombol untuk mengubah urutan)` : label;
     item.addEventListener('click', () => applyStage(stage));
-    if (numbered) {
+    if (isSection) {
       const mover = document.createElement('span');
       mover.className = 'outline-mover';
       const mkMove = (dir, svg, tip) => {
@@ -998,17 +1022,12 @@ function renderOutline() {
           if (dir > 0 && moved.nextElementSibling) els.sectionsHost.insertBefore(moved.nextElementSibling, moved);
           applyStage(state.activeStage);
           scheduleMetaSave();
-          renderOutline();
         });
         return b;
       };
-      mover.append(
-        mkMove(-1, '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5M5 12l7-7 7 7"/></svg>', 'Naikkan urutan'),
-        mkMove(1, '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>', 'Turunkan urutan'),
-      );
+      mover.append(mkMove(-1, OUTLINE_ICONS.up, 'Naikkan urutan'), mkMove(1, OUTLINE_ICONS.down, 'Turunkan urutan'));
       item.appendChild(mover);
-    }
-    if (numbered) {
+
       item.draggable = true;
       item.addEventListener('dragstart', (e) => {
         e.dataTransfer.setData('text/plain', String(index));
@@ -1035,45 +1054,48 @@ function renderOutline() {
         else els.sectionsHost.insertBefore(moved, cardsNow[to]);
         applyStage(state.activeStage);
         scheduleMetaSave();
-        renderOutline();
       });
     }
-    outline.appendChild(item);
+    const active = String(state.activeStage) === item.dataset.stage;
+    item.classList.toggle('active', active);
+    if (active) item.setAttribute('aria-current', 'page');
+    frag.appendChild(item);
   };
 
   mkLabel('Dokumen');
-  mkItem('Info Artikel', 'meta', { icon: ICON_INFO });
-  mkItem('Penulis', 'authors', { icon: ICON_USERS });
+  mkItem('Info Artikel', 'meta', { icon: OUTLINE_ICONS.info });
+  mkItem('Penulis', 'authors', { icon: OUTLINE_ICONS.users });
   mkItem('Referensi', 'refs', { icon: TOOLBAR_ICONS.cite });
 
   mkLabel('Bab');
   const cards = [...els.sectionsHost.querySelectorAll('.card')];
   if (cards.length) {
+    let num = 0;
     cards.forEach((card, index) => {
-      mkItem(card.querySelector('[data-key="title"]')?.value || ('Bab ' + (index + 1)), index, { numbered: true, index, icon: ICON_DOC });
+      const unnumbered = Boolean(card.querySelector('[data-key="unnumbered"]')?.checked);
+      if (!unnumbered) num += 1;
+      mkItem(card.querySelector('[data-key="title"]')?.value || (`Bab ${index + 1}`), index, {
+        isSection: true,
+        num: unnumbered ? 0 : num,
+        index,
+        icon: OUTLINE_ICONS.doc,
+      });
     });
   } else {
     const empty = document.createElement('div');
     empty.className = 'outline-empty';
     empty.textContent = 'Belum ada bab';
-    outline.appendChild(empty);
+    frag.appendChild(empty);
   }
 
   const add = document.createElement('button');
   add.type = 'button';
   add.className = 'outline-item outline-add';
-  add.innerHTML = `${ICON_PLUS}<span>Tambah bab</span>`;
-  add.addEventListener('click', () => {
-    addSection();
-  });
-  outline.appendChild(add);
+  add.innerHTML = `${OUTLINE_ICONS.plus}<span>Tambah bab</span>`;
+  add.addEventListener('click', addSection);
+  frag.appendChild(add);
 
-  [...outline.querySelectorAll('.outline-item')].forEach((item) => {
-    const active = String(state.activeStage) === item.dataset.stage;
-    item.classList.toggle('active', active);
-    if (active) item.setAttribute('aria-current', 'page');
-    else item.removeAttribute('aria-current');
-  });
+  outline.replaceChildren(frag);
 }
 function applyStage(stage) {
   state.activeStage = stage;
@@ -1093,7 +1115,16 @@ function applyStage(stage) {
     card.querySelector('.toolbar')?.setAttribute('aria-hidden', String(!active));
   });
   const stageTitle = document.getElementById('stage-title');
-  if (stageTitle) stageTitle.textContent = isSection ? `Bab ${stage + 1} dari ${cards.length}` : 'Bab';
+  if (stageTitle) {
+    if (!isSection) {
+      stageTitle.textContent = 'Bab';
+    } else if (cards[stage]?.querySelector('[data-key="unnumbered"]')?.checked) {
+      stageTitle.textContent = 'Bagian tanpa nomor';
+    } else {
+      const numbered = cards.filter((card) => !card.querySelector('[data-key="unnumbered"]')?.checked);
+      stageTitle.textContent = `Bab ${numbered.indexOf(cards[stage]) + 1} dari ${numbered.length}`;
+    }
+  }
   if (els.deleteSection) els.deleteSection.hidden = !isSection;
 
   renderOutline();
@@ -1122,13 +1153,15 @@ function queueAutoCompile(snapshot) {
 async function saveMeta() {
   const project = state.formProject;
   if (!project || !state.hasMeta) return false;
+  const meta = formValues();
+  const snapshot = JSON.stringify(meta);
   try {
     await api('/api/meta', {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ project, meta: formValues() }),
+      body: JSON.stringify({ project, meta }),
     });
-    state.lastSavedSnapshot = currentSnapshot();
+    state.lastSavedSnapshot = snapshot;
     return true;
   } catch (error) {
     setStatus(error.message, 'bad');
@@ -1182,6 +1215,7 @@ async function loadProjects(preferred) {
   els.deleteProject.disabled = !state.project;
   localStorage.setItem('webtex.project', state.project);
   syncEmptyState();
+  return projects;
 }
 
 function syncEmptyState() {
@@ -1449,7 +1483,7 @@ async function runCompile() {
   setBusy(true, 'Menyiapkan…');
 
   try {
-    if (state.hasMeta) await saveMeta();
+    if (state.hasMeta && currentSnapshot() !== state.lastSavedSnapshot) await saveMeta();
     const snapshot = currentSnapshot();
 
     setBusy(true, 'Compiling…');
@@ -1526,6 +1560,11 @@ document.addEventListener('keydown', (event) => {
   if (event.key !== 'Escape') return;
   for (const panel of document.querySelectorAll('.symbol-panel:not([hidden])')) panel.hidden = true;
 });
+window.addEventListener('resize', () => {
+  for (const panel of document.querySelectorAll('.symbol-panel:not([hidden])')) {
+    placeSymbolPanel(panel, panel.previousElementSibling);
+  }
+});
 
 els.deleteProject.addEventListener('click', async () => {
   if (!state.project) return;
@@ -1554,15 +1593,16 @@ els.deleteProject.addEventListener('click', async () => {
 
 const SPLIT_KEY = 'webtex.split';
 const clampSplit = (percent) => Math.min(80, Math.max(20, percent));
+let splitPercent = Number(localStorage.getItem(SPLIT_KEY)) || 50;
 
-function applySplit(percent) {
-  const value = clampSplit(percent);
-  document.documentElement.style.setProperty('--editor-width', `${value}%`);
-  localStorage.setItem(SPLIT_KEY, String(value));
-  return value;
+function applySplit(percent, { save = true } = {}) {
+  splitPercent = clampSplit(percent);
+  document.documentElement.style.setProperty('--editor-width', `${splitPercent}%`);
+  if (save) localStorage.setItem(SPLIT_KEY, String(splitPercent));
+  return splitPercent;
 }
 
-applySplit(Number(localStorage.getItem(SPLIT_KEY)) || 50);
+applySplit(splitPercent, { save: false });
 
 const PRESET_KEY = 'webtex.view-mode';
 
@@ -1606,15 +1646,15 @@ function startDrag(event) {
   event.preventDefault();
   dragging = true;
   els.splitter.classList.add('dragging');
+  els.presets.forEach((btn) => btn.classList.remove('active'));
+  localStorage.removeItem(PRESET_KEY);
   document.body.style.cursor = 'col-resize';
   showDragOverlay();
 }
 
 function moveDrag(event) {
   if (!dragging) return;
-  applySplit(splitRatio(event.clientX, event.clientY));
-  els.presets.forEach((btn) => btn.classList.remove('active'));
-  localStorage.removeItem(PRESET_KEY);
+  applySplit(splitRatio(event.clientX, event.clientY), { save: false });
 }
 
 function endDrag() {
@@ -1622,6 +1662,7 @@ function endDrag() {
   dragging = false;
   els.splitter.classList.remove('dragging');
   document.body.style.cursor = '';
+  localStorage.setItem(SPLIT_KEY, String(splitPercent));
   hideDragOverlay();
 }
 
@@ -1629,34 +1670,9 @@ els.splitter?.addEventListener('pointerdown', (event) => {
   startDrag(event);
   els.splitter.setPointerCapture?.(event.pointerId);
 });
-
-els.splitter?.addEventListener('pointermove', (event) => {
-  if (!dragging) return;
-  applySplit(splitRatio(event.clientX, event.clientY));
-});
-
+els.splitter?.addEventListener('pointermove', moveDrag);
 els.splitter?.addEventListener('pointerup', endDrag);
 els.splitter?.addEventListener('pointercancel', endDrag);
-
-els.splitter?.addEventListener('mousedown', startDrag);
-window.addEventListener('mousemove', moveDrag, true);
-window.addEventListener('mouseup', endDrag, true);
-
-els.splitter?.addEventListener(
-  'touchstart',
-  (event) => {
-    startDrag(event);
-    const onTouchMove = (e) => moveDrag(e.touches[0]);
-    const onTouchEnd = () => {
-      endDrag();
-      document.removeEventListener('touchmove', onTouchMove);
-      document.removeEventListener('touchend', onTouchEnd);
-    };
-    document.addEventListener('touchmove', onTouchMove, { passive: false });
-    document.addEventListener('touchend', onTouchEnd);
-  },
-  { passive: false },
-);
 
 els.splitter?.addEventListener('keydown', (event) => {
   const current = Number(localStorage.getItem(SPLIT_KEY)) || 50;
@@ -1722,7 +1738,7 @@ async function downloadFile(url, filename) {
 async function downloadAs(format) {
   if (!state.project) return;
   try {
-    if (state.hasMeta) await saveMeta();
+    if (state.hasMeta && currentSnapshot() !== state.lastSavedSnapshot) await saveMeta();
     const project = encodeURIComponent(state.project);
     if (format === 'pdf') {
       if (state.compiledSnapshot !== currentSnapshot()) await runCompile();
@@ -1782,14 +1798,13 @@ els.deleteSection?.addEventListener('click', async () => {
   target.remove();
   const count = els.sectionsHost.querySelectorAll('.card').length;
   applyStage(count ? Math.min(state.activeStage, count - 1) : 'meta');
-  renderOutline();
   scheduleMetaSave();
   setStatus(`bab "${title}" dihapus`, 'ok');
 });
 function addSection() {
   els.sectionsHost.querySelector('.empty')?.remove();
   const cards = els.sectionsHost.querySelectorAll('.card');
-  const card = makeSectionCard({}, cards.length);
+  const card = makeSectionCard({});
   els.sectionsHost.appendChild(card);
   applyStage(cards.length);
   card.querySelector('[data-key="title"]')?.focus();
@@ -2011,17 +2026,16 @@ function renderHomeGrid() {
   homeEls.sub.textContent = `${homeProjects.length} project`;
 }
 
-async function renderHome() {
+async function renderHome(projects) {
   try {
-    const { projects } = await api('/api/projects');
-    homeProjects = projects;
+    homeProjects = projects ?? (await api('/api/projects')).projects;
     renderHomeGrid();
   } catch (error) {
     setStatus(error.message, 'bad');
   }
 }
 
-async function showHome() {
+async function showHome(projects) {
   clearTimeout(metaTimer);
   clearTimeout(compileTimer);
   if (state.formProject && currentSnapshot() !== state.lastSavedSnapshot) await saveMeta();
@@ -2029,7 +2043,7 @@ async function showHome() {
   document.body.classList.add('at-home');
   homeEls.root.hidden = false;
   document.title = 'WebTex - Home';
-  await renderHome();
+  await renderHome(projects);
 }
 
 function hideHome() {
@@ -2084,8 +2098,8 @@ async function renameProjectFlow(project) {
       state.formProject = '';
     }
     if (localStorage.getItem('webtex.project') === project.name) localStorage.setItem('webtex.project', values.name);
-    await loadProjects();
-    await renderHome();
+    const projects = await loadProjects();
+    await renderHome(projects);
     setStatus(`Nama project diganti jadi "${values.name}"`, 'ok');
   } catch (error) {
     setStatus(error.message, 'bad');
@@ -2101,12 +2115,12 @@ async function deleteProjectFromHome(project) {
       state.formProject = '';
       state.project = '';
     }
-    await loadProjects();
+    const projects = await loadProjects();
     if (!state.project) {
       hideHome();
       return;
     }
-    await renderHome();
+    await renderHome(projects);
     setStatus(`Project "${project.name}" dihapus`, 'ok');
   } catch (error) {
     setStatus(error.message, 'bad');
@@ -2122,8 +2136,8 @@ async function runHomeAction(action, project) {
     else if (action === 'backup') await downloadFile(`/api/backup?project=${name}`, `${project.name}-backup.zip`);
     else if (action === 'duplicate') {
       const result = await api(`/api/projects/${name}/duplicate`, { method: 'POST' });
-      await loadProjects();
-      await renderHome();
+      const projects = await loadProjects();
+      await renderHome(projects);
       setStatus(`Duplikat dibuat: "${result.project}"`, 'ok');
     }
   } catch (error) {
@@ -2145,8 +2159,8 @@ homeEls.restoreFile.addEventListener('change', async () => {
     const form = new FormData();
     form.append('file', file);
     const body = await api('/api/restore', { method: 'POST', body: form });
-    await loadProjects();
-    await renderHome();
+    const projects = await loadProjects();
+    await renderHome(projects);
     setStatus(`Backup dipulihkan sebagai "${body.project}"`, 'ok');
   } catch (error) {
     setStatus(error.message, 'bad');
@@ -2229,12 +2243,9 @@ matchMedia('(hover: none) and (pointer: coarse)').addEventListener('change', app
     }
     appStarted = true;
     showBootLoading();
-    setBootStatus('Memuat template…');
-    await loadTemplates();
-    setBootStatus('Memeriksa compiler LaTeX…');
+    setBootStatus('Memuat template dan project…');
     checkSystem();
-    setBootStatus('Membuka project…');
-    await loadProjects();
+    const [, projects] = await Promise.all([loadTemplates(), loadProjects()]);
     if (!state.project) {
       setStatus('belum ada project — isi nama di sebelah template lalu klik "+ Project"', '');
       els.formNote.hidden = false;
@@ -2243,7 +2254,7 @@ matchMedia('(hover: none) and (pointer: coarse)').addEventListener('change', app
       return;
     }
     setBootStatus('Menyiapkan Home\u2026');
-    await showHome();
+    await showHome(projects);
     hideBootLoading();
   } catch (error) {
     hideBootLoading();

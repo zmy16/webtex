@@ -4,7 +4,7 @@ import { createReadStream, existsSync } from 'node:fs';
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { checkToolchain, compileProject, countPages, explainLatexError, firstErrorLine, pdfStamp, undefinedCitations } from './lib/compile.mjs';
+import { checkToolchain, compileProject, countPages, explainLatexError, firstErrorLine, inspectOutput, pdfStamp } from './lib/compile.mjs';
 import { AUTHOR_FIELDS, META_FIELDS } from './lib/metadata.mjs';
 import { buildDocx } from './lib/docx.mjs';
 import { Store } from './lib/projects.mjs';
@@ -175,6 +175,7 @@ app.post('/api/compile', async (req, res) => {
 
     const payload = await withCompileLock(project, async () => {
       const result = await compileProject(dir, main);
+      const output = result.ok ? await inspectOutput(dir) : { pdfStamp: null, pages: null, missingCitations: [] };
       return {
         ok: result.ok,
         durationMs: result.durationMs,
@@ -187,9 +188,7 @@ app.post('/api/compile', async (req, res) => {
                 ? `Compile melebihi ${Math.round(result.durationMs / 1000)}s dan dihentikan.`
                 : explainLatexError(firstErrorLine(result.logTail)) ?? 'Compile gagal, lihat log.',
         log: result.log.slice(-20000),
-        pdfStamp: result.ok ? await pdfStamp(dir) : null,
-        pages: result.ok ? await countPages(dir) : null,
-        missingCitations: result.ok ? await undefinedCitations(dir) : [],
+        ...output,
       };
     });
 
