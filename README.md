@@ -27,7 +27,7 @@ Hasilnya bisa didownload sebagai PDF atau Word.
 
 ## Kenapa WebTex
 
-- **Tanpa kode.** Judul, penulis, abstrak, dan bab diisi lewat formulir. Tabel, gambar, rumus, dan sitasi disisipkan lewat tombol di atas kotak isi bab.
+- **Tanpa kode.** Judul, penulis, abstrak, dan bab diisi lewat formulir. Tabel, gambar, rumus, dan sitasi disisipkan lewat tombol di atas kotak isi bab. Bab apa saja juga bisa diatur tanpa nomor untuk bagian seperti Acknowledgment, Author Contributions, Funding, atau Lampiran.
 - **Hasil langsung terlihat.** PDF di sebelah kanan diperbarui otomatis. Kamu bisa memperbesar, mengecilkan, dan menggulirnya dengan mulus.
 - **Tujuh template.** IEEE Conference, IEEE Journal, Elsevier, Springer LNCS, ACM, MDPI, dan Taylor & Francis. Pilih saat membuat project. Isi bawaannya diambil dari contoh resmi penerbit.
 - **Home untuk semua project.** Lihat semua project dengan thumbnail PDF, lalu buka, ganti nama, duplikat, backup, atau hapus. Klik logo WebTex untuk kembali ke Home.
@@ -61,7 +61,7 @@ Hasilnya bisa didownload sebagai PDF atau Word.
 3. Lihat PDF di sebelah kanan. Kalau ada pesan merah, baca keterangannya di atas preview.
 4. Klik ikon download di kanan atas, lalu pilih PDF, Word, atau backup project.
 
-Urutan bab bisa diubah dengan menyeretnya di panel kiri. Pintasan **Ctrl+S** (di Mac **Cmd+S**) memaksa compile.
+Urutan bab bisa diubah dengan menyeretnya di panel kiri, dan tiap bab punya pilihan **Tanpa nomor bab** untuk bagian tanpa penomoran. Pintasan **Ctrl+S** (di Mac **Cmd+S**) memaksa compile.
 
 ## Download PDF dan Word
 
